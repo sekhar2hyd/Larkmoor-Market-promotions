@@ -46,6 +46,12 @@ foreach ($row in $claims) {
   }
 }
 
+$regionalDisplayProbability = @{
+  North = 0.77
+  Central = 0.77
+  South = 0.47
+}
+
 $recommendations = foreach ($promo in $promotions) {
   $start = [datetime]::Parse($promo.start_week_of)
   $weeks = [int]$promo.weeks
@@ -92,25 +98,90 @@ $recommendations = foreach ($promo in $promotions) {
     }
   }
 
-  $paidFunding = [double]$fundingByEvent[$promo.event_id]
-
   $unitCost = [double]$product.unit_cost
   $regularPrice = [double]$product.regular_price
   $baselineGM = $baselineUnits * ($regularPrice - $unitCost)
   $actualGM = $actualSales - ($actualUnits * $unitCost)
-  $incrementalGM = ($actualGM + $paidFunding) - $baselineGM
+  $paidFunding = [double]$fundingByEvent[$promo.event_id]
+
+  $regionMetrics = @{}
+  foreach ($region in @("North", "Central", "South")) {
+    $regionBaselineUnits = 0.0
+    $regionActualUnits = 0.0
+    $regionActualSales = 0.0
+    $regionExecutedStores = 0
+    $regionEligibleStores = 0
+
+    foreach ($store in $stores) {
+      if ($store.region -ne $region) { continue }
+      if (!(Get-PromotionStores $promo.region_scope $store.store_id)) { continue }
+      $regionEligibleStores++
+
+      $executionKey = "$($promo.event_id)|$($store.store_id)"
+      $executed = $executionByEventStore[$executionKey]
+      if ($executed -and $executed.display_executed -eq "Yes") { $regionExecutedStores++ }
+
+      $baseKey = "$($store.store_id)|$($promo.sku)"
+      $baselineRows = @($salesByStoreSku[$baseKey] | Where-Object {
+        $_.event_id -eq "" -and
+        ([datetime]::Parse($_.week_start) -ge $start.AddDays(-56)) -and
+        ([datetime]::Parse($_.week_start) -lt $start)
+      } | Sort-Object week_start -Descending | Select-Object -First 8)
+
+      $baselinePerWeek = if ($baselineRows.Count) {
+        ($baselineRows | Measure-Object -Property units -Average).Average
+      } else {
+        $fallback = @($sales | Where-Object { $_.sku -eq $promo.sku -and $_.event_id -eq "" } | Sort-Object week_start -Descending | Select-Object -First 160)
+        if ($fallback.Count) { ($fallback | Measure-Object -Property units -Average).Average } else { 0 }
+      }
+      $regionBaselineUnits += [double]$baselinePerWeek * $weeks
+
+      $eventKey = "$($promo.event_id)|$($store.store_id)|$($promo.sku)"
+      foreach ($row in @($salesByEvent[$eventKey])) {
+        $regionActualUnits += [double]$row.units
+        $regionActualSales += [double]$row.net_sales
+      }
+    }
+
+    $regionBaselineGM = $regionBaselineUnits * ($regularPrice - $unitCost)
+    $regionActualGM = $regionActualSales - ($regionActualUnits * $unitCost)
+    $promisedFunding = $regionActualUnits * [double]$promo.vendor_funding_per_unit
+    $displayProbability = [double]$regionalDisplayProbability[$region]
+    $expectedFunding = $promisedFunding * $displayProbability
+    $regionIncrementalGM = ($regionActualGM + $expectedFunding) - $regionBaselineGM
+    $regionExecutionRate = if ($regionEligibleStores) { $regionExecutedStores / $regionEligibleStores } else { 0 }
+    $regionDecision = if ($regionIncrementalGM -ge 0 -and $displayProbability -ge 0.70) { "APPROVE" } elseif ($regionIncrementalGM -gt 0) { "CHECK" } else { "REJECT" }
+
+    $regionMetrics[$region] = [pscustomobject]@{
+      baseline_gm = [Math]::Round($regionBaselineGM, 2)
+      actual_gm = [Math]::Round($regionActualGM, 2)
+      baseline_units = [Math]::Round($regionBaselineUnits, 1)
+      actual_units = [Math]::Round($regionActualUnits, 1)
+      incremental_units = [Math]::Round($regionActualUnits - $regionBaselineUnits, 1)
+      promised_funding = [Math]::Round($promisedFunding, 2)
+      display_probability = [Math]::Round($displayProbability * 100, 1)
+      expected_funding = [Math]::Round($expectedFunding, 2)
+      incremental_gm = [Math]::Round($regionIncrementalGM, 2)
+      execution_rate = [Math]::Round($regionExecutionRate * 100, 1)
+      decision = $regionDecision
+    }
+  }
+
+  $incrementalGM = ($regionMetrics.Values | Measure-Object -Property incremental_gm -Sum).Sum
   $incrementalUnits = $actualUnits - $baselineUnits
   $executionRate = if ($eligibleStores) { $executedStores / $eligibleStores } else { 0 }
   $baselineCoverage = if ($eligibleStores) { $sampleStores / $eligibleStores } else { 0 }
   $confidence = [Math]::Round(([Math]::Max(0.35, $executionRate) * 0.55 + [Math]::Max(0.25, $baselineCoverage) * 0.45) * 100)
   $decision = if ($incrementalGM -ge 0 -and $executionRate -ge 0.7) { "APPROVE" } elseif ($incrementalGM -gt 0) { "CHECK" } else { "REJECT" }
   $reason = if ($decision -eq "APPROVE") {
-    "Incremental gross margin is positive and display execution exceeds 70%."
+    "Risk-adjusted incremental gross margin is positive and display execution exceeds 70%."
   } elseif ($decision -eq "CHECK") {
-    "Profitability is positive, but display execution coverage is below 70%."
+    "Risk-adjusted profitability is positive, but display execution coverage is below 70%."
   } else {
-    "Forecast incremental gross margin is negative after promotion discounts and baseline comparisons."
+    "Risk-adjusted incremental gross margin is negative after regional display probability and baseline comparisons."
   }
+
+  $expectedFunding = ($regionMetrics.Values | Measure-Object -Property expected_funding -Sum).Sum
 
   [pscustomobject]@{
     event_id = $promo.event_id
@@ -133,12 +204,14 @@ $recommendations = foreach ($promo in $promotions) {
     baseline_gm = [Math]::Round($baselineGM, 2)
     actual_gm = [Math]::Round($actualGM, 2)
     paid_vendor_funding = [Math]::Round($paidFunding, 2)
+    risk_adjusted_vendor_funding = [Math]::Round($expectedFunding, 2)
     incremental_gm = [Math]::Round($incrementalGM, 2)
     execution_rate = [Math]::Round($executionRate * 100, 1)
     baseline_coverage = [Math]::Round($baselineCoverage * 100, 1)
     confidence = [Math]::Min(99, [int]$confidence)
     decision = $decision
     reason = $reason
+    region_metrics = $regionMetrics
   }
 }
 

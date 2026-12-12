@@ -1,6 +1,7 @@
 let promotions = [];
 let decisions = JSON.parse(localStorage.getItem("larkmoor-decisions") || "[]");
 let activeCategory = "All categories";
+let activeRegion = "All regions";
 let selectedPromo = null;
 
 const icons = {
@@ -16,6 +17,20 @@ function formatMoney(value) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
 
+function viewOf(promo) {
+  if (activeRegion === "All regions" || !promo.region_metrics) return promo;
+  const region = promo.region_metrics[activeRegion];
+  if (!region) return promo;
+  return {
+    ...promo,
+    ...region,
+    decision: region.decision,
+    reason: region.incremental_gm >= 0
+      ? `${activeRegion}: risk-adjusted incremental GM is positive. Funding is valued at the ${region.display_probability}% display probability.`
+      : `${activeRegion}: risk-adjusted incremental GM is negative after applying the ${region.display_probability}% display probability.`
+  };
+}
+
 function latestQueue() {
   if (!promotions.length) return [];
   const latestWeek = promotions.reduce((latest, p) => p.start_week > latest ? p.start_week : latest, "");
@@ -26,7 +41,10 @@ function visiblePromotions() {
   const decidedIds = decisions.map(d => d.id);
   return latestQueue().filter(p =>
     !decidedIds.includes(p.event_id) &&
-    (activeCategory === "All categories" || p.category === activeCategory)
+    (activeCategory === "All categories" || p.category === activeCategory) &&
+    (activeRegion === "All regions" ||
+      p.region_scope === "All" ||
+      p.region_scope === activeRegion)
   );
 }
 
@@ -42,7 +60,8 @@ function renderQueue() {
     list.innerHTML = '<div class="empty-log">No promotion offers awaiting a decision in this filter.</div>';
   } else {
     list.innerHTML = visible.map(p => {
-      const outcome = p.decision === "APPROVE" ? "Approve" : p.decision === "CHECK" ? "Review risk" : "Reject";
+      const view = viewOf(p);
+      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Reject";
       return `
       <article class="promo-card">
         <div class="promo-icon">${icons[p.category] || icons.Paper}</div>
@@ -52,11 +71,11 @@ function renderQueue() {
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
         </div>
         <div class="confidence">
-          <div class="confidence-top"><span>Data confidence</span><strong>${p.confidence}%</strong></div>
-          <div class="confidence-bar"><i style="width:${p.confidence}%"></i></div>
+          <div class="confidence-top"><span>Display probability</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
+          <div class="confidence-bar"><i style="width:${view.display_probability || p.confidence}%"></i></div>
           <div class="forecast">
-            <strong>${p.incremental_gm >= 0 ? "+" : ""}${formatMoney(p.incremental_gm)}</strong>
-            <span>forecast incremental GM · ${p.execution_rate}% display execution</span>
+            <strong>${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</strong>
+            <span>risk-adjusted incremental GM · ${view.display_probability ? "funding adjusted" : `${p.execution_rate}% execution`}</span>
           </div>
         </div>
         <div class="promo-actions">
@@ -70,8 +89,16 @@ function renderQueue() {
 }
 
 function updateForecast(queue) {
-  const baselineGM = queue.reduce((sum, p) => sum + p.baseline_gm, 0);
-  const approveGM = queue.reduce((sum, p) => sum + (p.decision === "APPROVE" ? p.incremental_gm : 0), 0);
+  const regionalQueue = queue.filter(p =>
+    activeRegion === "All regions" ||
+    p.region_scope === "All" ||
+    p.region_scope === activeRegion
+  );
+  const baselineGM = regionalQueue.reduce((sum, p) => sum + viewOf(p).baseline_gm, 0);
+  const approveGM = regionalQueue.reduce((sum, p) => {
+    const view = viewOf(p);
+    return sum + (view.decision === "APPROVE" ? view.incremental_gm : 0);
+  }, 0);
   const target = baselineGM * 1.10;
   const forecast = baselineGM + approveGM;
 
@@ -90,16 +117,19 @@ function renderPortfolio() {
     .filter(p => p.incremental_gm !== 0)
     .sort((a, b) => b.incremental_gm - a.incremental_gm)
     .slice(0, 8)
-    .map(p => `
+    .map(p => {
+      const view = viewOf(p);
+      return `
       <article class="portfolio-card">
-        <span class="category">${p.category} · ${p.decision}</span>
+        <span class="category">${p.category} · ${view.decision}</span>
         <h3>${p.name}</h3>
         <div class="portfolio-stats">
-          <div><span>Incremental GM</span><strong>${formatMoney(p.incremental_gm)}</strong></div>
-          <div><span>Incremental units</span><strong>${p.incremental_units >= 0 ? "+" : ""}${p.incremental_units}</strong></div>
-          <div><span>Execution</span><strong>${p.execution_rate}%</strong></div>
+          <div><span>Risk-adjusted GM</span><strong>${formatMoney(view.incremental_gm)}</strong></div>
+          <div><span>Incremental units</span><strong>${view.incremental_units >= 0 ? "+" : ""}${view.incremental_units}</strong></div>
+          <div><span>Display chance</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
 }
 
 function renderLog() {
@@ -121,14 +151,16 @@ function renderLog() {
 
 function openDecision(promo, action) {
   selectedPromo = promo;
+  const view = viewOf(promo);
   document.getElementById("modal-title").textContent = action === "approve" ? "Approve promotion?" : "Reject promotion?";
   document.getElementById("modal-eyebrow").textContent = `${promo.category} · ${promo.event_id}`;
   document.getElementById("modal-promo").innerHTML =
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
-     Baseline GM: ${formatMoney(promo.baseline_gm)} · Forecast incremental GM: ${formatMoney(promo.incremental_gm)}<br>
-     Agent: ${promo.decision} · ${promo.confidence}% data confidence</p>
-     <p><strong>${promo.reason}</strong></p>`;
+     Baseline GM: ${formatMoney(view.baseline_gm)} · Risk-adjusted incremental GM: ${formatMoney(view.incremental_gm)}<br>
+     Promised funding: ${formatMoney(view.promised_funding || 0)} · Display chance: ${view.display_probability || promo.execution_rate}%<br>
+     Agent: ${view.decision} · ${view.display_probability ? "region-adjusted" : `${promo.confidence}% data confidence`}</p>
+     <p><strong>${view.reason}</strong></p>`;
   document.getElementById("decision-reason").value = "";
   document.getElementById("reason-required").textContent = "(required)";
   document.getElementById("decision-modal").hidden = false;
@@ -148,6 +180,7 @@ function saveDecision(status) {
     return;
   }
   const promoName = selectedPromo.name;
+  const view = viewOf(selectedPromo);
   decisions.unshift({
     id: selectedPromo.event_id,
     status,
@@ -155,9 +188,10 @@ function saveDecision(status) {
     category: selectedPromo.category,
     time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
     person: "Jordan Kim",
-    agentDecision: selectedPromo.decision,
-    agentReason: selectedPromo.reason,
-    incrementalGM: selectedPromo.incremental_gm
+    agentDecision: view.decision,
+    agentReason: view.reason,
+    incrementalGM: view.incremental_gm,
+    region: activeRegion
   });
   localStorage.setItem("larkmoor-decisions", JSON.stringify(decisions));
   closeDecision();
@@ -221,6 +255,20 @@ fetch("data/recommendations.json")
         activeCategory = event.target.dataset.category;
         document.querySelector("#filter-btn span").textContent = activeCategory;
         document.getElementById("filter-menu").classList.remove("open");
+        renderQueue();
+      }
+    });
+    const regions = ["All regions", "North", "Central", "South"];
+    document.getElementById("region-filter-menu").innerHTML =
+      regions.map(region => `<button data-region="${region}">${region}</button>`).join("");
+    document.getElementById("region-filter-btn").addEventListener("click", () =>
+      document.getElementById("region-filter-menu").classList.toggle("open")
+    );
+    document.getElementById("region-filter-menu").addEventListener("click", event => {
+      if (event.target.dataset.region) {
+        activeRegion = event.target.dataset.region;
+        document.querySelector("#region-filter-btn span").textContent = activeRegion;
+        document.getElementById("region-filter-menu").classList.remove("open");
         renderQueue();
       }
     });

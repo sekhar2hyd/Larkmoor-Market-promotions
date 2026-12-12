@@ -61,6 +61,9 @@ h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 32px;
 .section-bar h2 { font-family: Georgia, serif; font-size: 19px; margin: 0 0 4px; }
 .section-bar > div:first-child span { color: #87928d; font-size: 11px; }
 .filters { position: relative; }
+.filters { display: flex; gap: 7px; }
+.region-filter { min-width: 116px; }
+#region-filter-menu { right: auto; left: 0; }
 .filter-btn { height: 36px; min-width: 145px; border: 1px solid var(--line); border-radius: 6px; background: white; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: #5a675f; font-size: 11px; }
 .filter-btn svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }.filter-btn b { margin-left: auto; }
 .filter-menu { display: none; position: absolute; right: 0; top: 41px; width: 180px; background: white; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 12px 30px rgba(27,50,41,.12); z-index: 30; padding: 5px; }
