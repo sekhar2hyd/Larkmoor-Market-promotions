@@ -1,5 +1,29 @@
-# Larkmoor-Market-promotions
-Build agents promotion Engine
-5-Step Approach:
-1) Clean Data
-2) Load data in to the db
+# Larkmoor Promotion Engine
+
+A mobile-first PWA for reviewing promotion recommendations and recording human decisions.
+
+## Run locally
+
+Serve the repository root with any static server, for example:
+
+```bash
+python -m http.server 4173
+```
+
+Then open `http://localhost:4173`.
+
+## Supplied data
+
+The repository includes the six supplied CSV extracts in `data/`. Run:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts/build-data.ps1
+```
+
+This recalculates event-level baseline gross margin, incremental gross margin, display execution, and approve/check/reject recommendations.
+
+To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then import each matching CSV as a table. Add a row policy or server API as required by the deployment.
+
+## Deploy
+
+Import the repository in Vercel and deploy it as a static project. No environment variables or build step are required.

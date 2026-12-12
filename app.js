@@ -1,0 +1,242 @@
+let promotions = [];
+let decisions = JSON.parse(localStorage.getItem("larkmoor-decisions") || "[]");
+let activeCategory = "All categories";
+let selectedPromo = null;
+
+const icons = {
+  Snacks: '<svg viewBox="0 0 24 24"><path d="M5 8c0-3 14-3 14 0v9H5zM8 8v9M16 8v9M9 12h6"/></svg>',
+  Beverages: '<svg viewBox="0 0 24 24"><path d="M8 3h8l-1 5H9zM9 8h6v12H9zM10 12h4"/></svg>',
+  Paper: '<svg viewBox="0 0 24 24"><path d="M7 4h10l2 6H5zM5 10h14v10H5zM9 14h6"/></svg>',
+  Laundry: '<svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 6h8M12 16a4 4 0 100-8 4 4 0 000 8z"/></svg>',
+  Dairy: '<svg viewBox="0 0 24 24"><path d="M8 3h8l2 5v11H6V8zM6 8h12M9 12h6M9 16h6"/></svg>',
+  Frozen: '<svg viewBox="0 0 24 24"><path d="M3 16c0-5 3-8 9-8s9 3 9 8v3H3zM8 8c0-2 1-3 3-3M13 8c0-2 1-3 3-3"/></svg>'
+};
+
+function formatMoney(value) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+}
+
+function latestQueue() {
+  if (!promotions.length) return [];
+  const latestWeek = promotions.reduce((latest, p) => p.start_week > latest ? p.start_week : latest, "");
+  return promotions.filter(p => p.start_week === latestWeek).sort((a, b) => b.incremental_gm - a.incremental_gm);
+}
+
+function visiblePromotions() {
+  const decidedIds = decisions.map(d => d.id);
+  return latestQueue().filter(p =>
+    !decidedIds.includes(p.event_id) &&
+    (activeCategory === "All categories" || p.category === activeCategory)
+  );
+}
+
+function renderQueue() {
+  const list = document.getElementById("recommendation-list");
+  const visible = visiblePromotions();
+  const queue = latestQueue();
+  document.getElementById("queue-count").textContent = visible.length;
+  document.getElementById("decision-subtitle").textContent =
+    `${visible.length} recommendation${visible.length === 1 ? "" : "s"} · ${new Set(visible.map(p => p.category)).size} categories`;
+
+  if (!visible.length) {
+    list.innerHTML = '<div class="empty-log">No promotion offers awaiting a decision in this filter.</div>';
+  } else {
+    list.innerHTML = visible.map(p => {
+      const outcome = p.decision === "APPROVE" ? "Approve" : p.decision === "CHECK" ? "Review risk" : "Reject";
+      return `
+      <article class="promo-card">
+        <div class="promo-icon">${icons[p.category] || icons.Paper}</div>
+        <div class="promo-main">
+          <span class="category">${p.category} · ${p.event_id}</span>
+          <h3>${p.name}</h3>
+          <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
+        </div>
+        <div class="confidence">
+          <div class="confidence-top"><span>Data confidence</span><strong>${p.confidence}%</strong></div>
+          <div class="confidence-bar"><i style="width:${p.confidence}%"></i></div>
+          <div class="forecast">
+            <strong>${p.incremental_gm >= 0 ? "+" : ""}${formatMoney(p.incremental_gm)}</strong>
+            <span>forecast incremental GM · ${p.execution_rate}% display execution</span>
+          </div>
+        </div>
+        <div class="promo-actions">
+          <button class="review-btn" data-action="reject" data-id="${p.event_id}">Reject</button>
+          <button class="review-btn approve" data-action="approve" data-id="${p.event_id}">${outcome}</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+  updateForecast(queue);
+}
+
+function updateForecast(queue) {
+  const baselineGM = queue.reduce((sum, p) => sum + p.baseline_gm, 0);
+  const approveGM = queue.reduce((sum, p) => sum + (p.decision === "APPROVE" ? p.incremental_gm : 0), 0);
+  const target = baselineGM * 1.10;
+  const forecast = baselineGM + approveGM;
+
+  document.querySelector(".kpi-grid .kpi-card:first-child .kpi-value").textContent = formatMoney(baselineGM);
+  document.querySelector(".kpi-grid .kpi-card.target .kpi-value").textContent = formatMoney(target);
+  document.getElementById("forecast-value").textContent = formatMoney(forecast);
+  const pct = baselineGM ? forecast / target * 100 : 0;
+  const gap = document.getElementById("forecast-gap");
+  gap.textContent = `${pct.toFixed(1)}% of 10% target`;
+  gap.className = pct >= 100 ? "pill" : "warning";
+}
+
+function renderPortfolio() {
+  const grid = document.getElementById("portfolio-grid");
+  grid.innerHTML = promotions
+    .filter(p => p.incremental_gm !== 0)
+    .sort((a, b) => b.incremental_gm - a.incremental_gm)
+    .slice(0, 8)
+    .map(p => `
+      <article class="portfolio-card">
+        <span class="category">${p.category} · ${p.decision}</span>
+        <h3>${p.name}</h3>
+        <div class="portfolio-stats">
+          <div><span>Incremental GM</span><strong>${formatMoney(p.incremental_gm)}</strong></div>
+          <div><span>Incremental units</span><strong>${p.incremental_units >= 0 ? "+" : ""}${p.incremental_units}</strong></div>
+          <div><span>Execution</span><strong>${p.execution_rate}%</strong></div>
+        </div>
+      </article>`).join("");
+}
+
+function renderLog() {
+  const log = document.getElementById("decision-log");
+  if (!decisions.length) {
+    log.innerHTML = '<div class="empty-log">Your approved and rejected decisions will appear here.</div>';
+    return;
+  }
+  log.innerHTML = decisions.map(d => {
+    const p = promotions.find(x => x.event_id === d.id);
+    return `<article class="log-row">
+      <span class="status-badge ${d.status.toLowerCase()}">${d.status}</span>
+      <div><h3>${p?.name || d.id}</h3><p>${d.reason}</p></div>
+      <div class="log-meta">${d.category || p?.category}</div>
+      <div class="log-meta">${d.time}<br>${d.person}</div>
+    </article>`;
+  }).join("");
+}
+
+function openDecision(promo, action) {
+  selectedPromo = promo;
+  document.getElementById("modal-title").textContent = action === "approve" ? "Approve promotion?" : "Reject promotion?";
+  document.getElementById("modal-eyebrow").textContent = `${promo.category} · ${promo.event_id}`;
+  document.getElementById("modal-promo").innerHTML =
+    `<h3>${promo.name}</h3>
+     <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
+     Baseline GM: ${formatMoney(promo.baseline_gm)} · Forecast incremental GM: ${formatMoney(promo.incremental_gm)}<br>
+     Agent: ${promo.decision} · ${promo.confidence}% data confidence</p>
+     <p><strong>${promo.reason}</strong></p>`;
+  document.getElementById("decision-reason").value = "";
+  document.getElementById("reason-required").textContent = "(required)";
+  document.getElementById("decision-modal").hidden = false;
+  setTimeout(() => document.getElementById("decision-reason").focus(), 50);
+}
+
+function closeDecision() {
+  document.getElementById("decision-modal").hidden = true;
+  selectedPromo = null;
+}
+
+function saveDecision(status) {
+  const reason = document.getElementById("decision-reason").value.trim();
+  if (!reason) {
+    document.getElementById("decision-reason").focus();
+    document.getElementById("reason-required").textContent = "(please add a reason)";
+    return;
+  }
+  const promoName = selectedPromo.name;
+  decisions.unshift({
+    id: selectedPromo.event_id,
+    status,
+    reason,
+    category: selectedPromo.category,
+    time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+    person: "Jordan Kim",
+    agentDecision: selectedPromo.decision,
+    agentReason: selectedPromo.reason,
+    incrementalGM: selectedPromo.incremental_gm
+  });
+  localStorage.setItem("larkmoor-decisions", JSON.stringify(decisions));
+  closeDecision();
+  renderQueue();
+  renderLog();
+  showToast(`${promoName} ${status.toLowerCase()}`);
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function switchView(view) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(`${view}-view`).classList.add("active");
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.getElementById("page-title").textContent =
+    view === "queue" ? "Review queue" : view === "portfolio" ? "Portfolio" : "Decision log";
+  if (view === "portfolio") renderPortfolio();
+  if (view === "decisions") renderLog();
+}
+
+document.querySelectorAll("[data-view]").forEach(button =>
+  button.addEventListener("click", () => switchView(button.dataset.view))
+);
+document.getElementById("recommendation-list").addEventListener("click", event => {
+  const button = event.target.closest("[data-id]");
+  if (!button) return;
+  const promo = promotions.find(p => p.event_id === button.dataset.id);
+  openDecision(promo, button.dataset.action);
+});
+document.getElementById("modal-close").addEventListener("click", closeDecision);
+document.getElementById("decision-modal").addEventListener("click", event => {
+  if (event.target.id === "decision-modal") closeDecision();
+});
+document.getElementById("approve-btn").addEventListener("click", () => saveDecision("Approved"));
+document.getElementById("reject-btn").addEventListener("click", () => saveDecision("Rejected"));
+document.getElementById("reason-chips").addEventListener("click", event => {
+  if (event.target.tagName === "BUTTON") document.getElementById("decision-reason").value = event.target.textContent;
+});
+
+fetch("data/recommendations.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Recommendation data unavailable");
+    return response.json();
+  })
+  .then(data => {
+    promotions = data;
+    const latest = latestQueue();
+    const categories = ["All categories", ...new Set(latest.map(p => p.category))];
+    document.getElementById("filter-menu").innerHTML =
+      categories.map(c => `<button data-category="${c}">${c}</button>`).join("");
+    document.getElementById("filter-btn").addEventListener("click", () =>
+      document.getElementById("filter-menu").classList.toggle("open")
+    );
+    document.getElementById("filter-menu").addEventListener("click", event => {
+      if (event.target.dataset.category) {
+        activeCategory = event.target.dataset.category;
+        document.querySelector("#filter-btn span").textContent = activeCategory;
+        document.getElementById("filter-menu").classList.remove("open");
+        renderQueue();
+      }
+    });
+    renderQueue();
+    renderPortfolio();
+    renderLog();
+  })
+  .catch(error => {
+    document.getElementById("recommendation-list").innerHTML =
+      `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
+  });
+
+document.getElementById("new-analysis").addEventListener("click", () => {
+  showToast("Profitability analysis refreshed from the supplied extract");
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}

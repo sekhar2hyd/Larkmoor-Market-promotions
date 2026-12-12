@@ -1,0 +1,66 @@
+create table if not exists products (
+  sku text primary key,
+  category text,
+  subcategory text,
+  brand text,
+  description text,
+  regular_price numeric,
+  unit_cost numeric
+);
+
+create table if not exists stores (
+  store_id text primary key,
+  store_name text,
+  region text
+);
+
+create table if not exists promotions (
+  event_id text primary key,
+  sku text references products(sku),
+  start_week_of date,
+  weeks integer,
+  mechanic text,
+  discount_pct numeric,
+  region_scope text,
+  display_required boolean,
+  vendor_funding_per_unit numeric
+);
+
+create table if not exists promo_execution (
+  event_id text,
+  store_id text,
+  display_executed text,
+  primary key (event_id, store_id)
+);
+
+create table if not exists vendor_claims (
+  event_id text,
+  store_id text,
+  week_start date,
+  units_claimed numeric,
+  funding_per_unit numeric,
+  amount numeric,
+  status text
+);
+
+create table if not exists sales_weekly (
+  week_start date,
+  store_id text,
+  sku text,
+  units numeric,
+  net_sales numeric,
+  event_id text,
+  primary key (week_start, store_id, sku)
+);
+
+create table if not exists promotion_decisions (
+  id bigint generated always as identity primary key,
+  event_id text not null,
+  decision text check (decision in ('Approved', 'Rejected')),
+  reason text not null,
+  person text not null,
+  agent_decision text,
+  agent_reason text,
+  incremental_gm numeric,
+  created_at timestamptz default now()
+);

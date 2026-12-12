@@ -1,0 +1,2913 @@
+event_id,store_id,display_executed
+E0001,S01,Yes
+E0001,S04,Yes
+E0001,S07,Yes
+E0001,S10,Yes
+E0001,S13,No
+E0001,S16,Yes
+E0001,S19,No
+E0002,S01,Yes
+E0002,S02,Yes
+E0002,S03,No
+E0002,S04,Yes
+E0002,S05,Yes
+E0002,S06,Yes
+E0002,S07,Yes
+E0002,S08,No
+E0002,S09,No
+E0002,S10,Yes
+E0002,S11,Yes
+E0002,S12,No
+E0002,S13,Yes
+E0002,S14,Yes
+E0002,S15,Yes
+E0002,S16,Yes
+E0002,S17,Yes
+E0002,S18,Yes
+E0002,S19,Yes
+E0002,S20,Yes
+E0003,S02,Yes
+E0003,S05,Yes
+E0003,S08,Yes
+E0003,S11,Yes
+E0003,S14,No
+E0003,S17,Yes
+E0003,S20,Yes
+E0004,S02,Yes
+E0004,S05,Yes
+E0004,S08,No
+E0004,S11,Yes
+E0004,S14,Yes
+E0004,S17,Yes
+E0004,S20,Yes
+E0005,S01,Yes
+E0005,S02,Yes
+E0005,S03,No
+E0005,S04,Yes
+E0005,S05,Yes
+E0005,S06,Yes
+E0005,S07,Yes
+E0005,S08,Yes
+E0005,S09,No
+E0005,S10,Yes
+E0005,S11,Yes
+E0005,S12,No
+E0005,S13,Yes
+E0005,S14,Yes
+E0005,S15,No
+E0005,S16,Yes
+E0005,S17,Yes
+E0005,S18,Yes
+E0005,S19,Yes
+E0005,S20,Yes
+E0006,S01,Not required
+E0006,S02,Not required
+E0006,S03,Not required
+E0006,S04,Not required
+E0006,S05,Not required
+E0006,S06,Not required
+E0006,S07,Not required
+E0006,S08,Not required
+E0006,S09,Not required
+E0006,S10,Not required
+E0006,S11,Not required
+E0006,S12,Not required
+E0006,S13,Not required
+E0006,S14,Not required
+E0006,S15,Not required
+E0006,S16,Not required
+E0006,S17,Not required
+E0006,S18,Not required
+E0006,S19,Not required
+E0006,S20,Not required
+E0007,S01,Yes
+E0007,S04,Yes
+E0007,S07,Yes
+E0007,S10,Yes
+E0007,S13,Yes
+E0007,S16,Yes
+E0007,S19,Yes
+E0008,S03,No
+E0008,S06,Yes
+E0008,S09,Yes
+E0008,S12,Yes
+E0008,S15,Yes
+E0008,S18,No
+E0009,S01,Not required
+E0009,S02,Not required
+E0009,S03,Not required
+E0009,S04,Not required
+E0009,S05,Not required
+E0009,S06,Not required
+E0009,S07,Not required
+E0009,S08,Not required
+E0009,S09,Not required
+E0009,S10,Not required
+E0009,S11,Not required
+E0009,S12,Not required
+E0009,S13,Not required
+E0009,S14,Not required
+E0009,S15,Not required
+E0009,S16,Not required
+E0009,S17,Not required
+E0009,S18,Not required
+E0009,S19,Not required
+E0009,S20,Not required
+E0010,S02,Not required
+E0010,S05,Not required
+E0010,S08,Not required
+E0010,S11,Not required
+E0010,S14,Not required
+E0010,S17,Not required
+E0010,S20,Not required
+E0011,S02,Yes
+E0011,S05,Yes
+E0011,S08,Yes
+E0011,S11,Yes
+E0011,S14,Yes
+E0011,S17,No
+E0011,S20,Yes
+E0012,S02,Yes
+E0012,S05,Yes
+E0012,S08,No
+E0012,S11,Yes
+E0012,S14,Yes
+E0012,S17,Yes
+E0012,S20,Yes
+E0013,S03,Not required
+E0013,S06,Not required
+E0013,S09,Not required
+E0013,S12,Not required
+E0013,S15,Not required
+E0013,S18,Not required
+E0014,S02,Yes
+E0014,S05,Yes
+E0014,S08,Yes
+E0014,S11,Yes
+E0014,S14,No
+E0014,S17,Yes
+E0014,S20,Yes
+E0015,S03,Not required
+E0015,S06,Not required
+E0015,S09,Not required
+E0015,S12,Not required
+E0015,S15,Not required
+E0015,S18,Not required
+E0016,S01,Not required
+E0016,S02,Not required
+E0016,S03,Not required
+E0016,S04,Not required
+E0016,S05,Not required
+E0016,S06,Not required
+E0016,S07,Not required
+E0016,S08,Not required
+E0016,S09,Not required
+E0016,S10,Not required
+E0016,S11,Not required
+E0016,S12,Not required
+E0016,S13,Not required
+E0016,S14,Not required
+E0016,S15,Not required
+E0016,S16,Not required
+E0016,S17,Not required
+E0016,S18,Not required
+E0016,S19,Not required
+E0016,S20,Not required
+E0017,S01,Yes
+E0017,S02,Yes
+E0017,S03,No
+E0017,S04,Yes
+E0017,S05,Yes
+E0017,S06,No
+E0017,S07,Yes
+E0017,S08,No
+E0017,S09,No
+E0017,S10,Yes
+E0017,S11,No
+E0017,S12,Yes
+E0017,S13,Yes
+E0017,S14,Yes
+E0017,S15,No
+E0017,S16,Yes
+E0017,S17,Yes
+E0017,S18,Yes
+E0017,S19,Yes
+E0017,S20,Yes
+E0018,S01,Not required
+E0018,S02,Not required
+E0018,S03,Not required
+E0018,S04,Not required
+E0018,S05,Not required
+E0018,S06,Not required
+E0018,S07,Not required
+E0018,S08,Not required
+E0018,S09,Not required
+E0018,S10,Not required
+E0018,S11,Not required
+E0018,S12,Not required
+E0018,S13,Not required
+E0018,S14,Not required
+E0018,S15,Not required
+E0018,S16,Not required
+E0018,S17,Not required
+E0018,S18,Not required
+E0018,S19,Not required
+E0018,S20,Not required
+E0019,S01,Not required
+E0019,S04,Not required
+E0019,S07,Not required
+E0019,S10,Not required
+E0019,S13,Not required
+E0019,S16,Not required
+E0019,S19,Not required
+E0020,S03,No
+E0020,S06,Yes
+E0020,S09,Yes
+E0020,S12,No
+E0020,S15,Yes
+E0020,S18,Yes
+E0021,S01,Yes
+E0021,S02,Yes
+E0021,S03,Yes
+E0021,S04,Yes
+E0021,S05,Yes
+E0021,S06,Yes
+E0021,S07,Yes
+E0021,S08,Yes
+E0021,S09,Yes
+E0021,S10,Yes
+E0021,S11,Yes
+E0021,S12,No
+E0021,S13,Yes
+E0021,S14,No
+E0021,S15,Yes
+E0021,S16,Yes
+E0021,S17,Yes
+E0021,S18,Yes
+E0021,S19,Yes
+E0021,S20,Yes
+E0022,S01,Not required
+E0022,S02,Not required
+E0022,S03,Not required
+E0022,S04,Not required
+E0022,S05,Not required
+E0022,S06,Not required
+E0022,S07,Not required
+E0022,S08,Not required
+E0022,S09,Not required
+E0022,S10,Not required
+E0022,S11,Not required
+E0022,S12,Not required
+E0022,S13,Not required
+E0022,S14,Not required
+E0022,S15,Not required
+E0022,S16,Not required
+E0022,S17,Not required
+E0022,S18,Not required
+E0022,S19,Not required
+E0022,S20,Not required
+E0023,S01,Yes
+E0023,S02,Yes
+E0023,S03,No
+E0023,S04,Yes
+E0023,S05,Yes
+E0023,S06,Yes
+E0023,S07,No
+E0023,S08,Yes
+E0023,S09,No
+E0023,S10,Yes
+E0023,S11,No
+E0023,S12,Yes
+E0023,S13,Yes
+E0023,S14,Yes
+E0023,S15,No
+E0023,S16,Yes
+E0023,S17,Yes
+E0023,S18,Yes
+E0023,S19,Yes
+E0023,S20,No
+E0024,S01,No
+E0024,S02,Yes
+E0024,S03,Yes
+E0024,S04,Yes
+E0024,S05,Yes
+E0024,S06,No
+E0024,S07,No
+E0024,S08,Yes
+E0024,S09,No
+E0024,S10,Yes
+E0024,S11,No
+E0024,S12,Yes
+E0024,S13,No
+E0024,S14,Yes
+E0024,S15,Yes
+E0024,S16,No
+E0024,S17,Yes
+E0024,S18,No
+E0024,S19,Yes
+E0024,S20,Yes
+E0025,S01,Not required
+E0025,S02,Not required
+E0025,S03,Not required
+E0025,S04,Not required
+E0025,S05,Not required
+E0025,S06,Not required
+E0025,S07,Not required
+E0025,S08,Not required
+E0025,S09,Not required
+E0025,S10,Not required
+E0025,S11,Not required
+E0025,S12,Not required
+E0025,S13,Not required
+E0025,S14,Not required
+E0025,S15,Not required
+E0025,S16,Not required
+E0025,S17,Not required
+E0025,S18,Not required
+E0025,S19,Not required
+E0025,S20,Not required
+E0026,S01,Not required
+E0026,S02,Not required
+E0026,S03,Not required
+E0026,S04,Not required
+E0026,S05,Not required
+E0026,S06,Not required
+E0026,S07,Not required
+E0026,S08,Not required
+E0026,S09,Not required
+E0026,S10,Not required
+E0026,S11,Not required
+E0026,S12,Not required
+E0026,S13,Not required
+E0026,S14,Not required
+E0026,S15,Not required
+E0026,S16,Not required
+E0026,S17,Not required
+E0026,S18,Not required
+E0026,S19,Not required
+E0026,S20,Not required
+E0027,S01,No
+E0027,S02,Yes
+E0027,S03,Yes
+E0027,S04,Yes
+E0027,S05,Yes
+E0027,S06,Yes
+E0027,S07,Yes
+E0027,S08,Yes
+E0027,S09,No
+E0027,S10,No
+E0027,S11,Yes
+E0027,S12,No
+E0027,S13,Yes
+E0027,S14,No
+E0027,S15,Yes
+E0027,S16,Yes
+E0027,S17,Yes
+E0027,S18,No
+E0027,S19,Yes
+E0027,S20,Yes
+E0028,S02,Yes
+E0028,S05,Yes
+E0028,S08,Yes
+E0028,S11,Yes
+E0028,S14,Yes
+E0028,S17,Yes
+E0028,S20,No
+E0029,S03,Yes
+E0029,S06,Yes
+E0029,S09,No
+E0029,S12,No
+E0029,S15,Yes
+E0029,S18,Yes
+E0030,S01,Yes
+E0030,S02,Yes
+E0030,S03,Yes
+E0030,S04,No
+E0030,S05,Yes
+E0030,S06,Yes
+E0030,S07,Yes
+E0030,S08,No
+E0030,S09,No
+E0030,S10,No
+E0030,S11,Yes
+E0030,S12,No
+E0030,S13,Yes
+E0030,S14,Yes
+E0030,S15,Yes
+E0030,S16,Yes
+E0030,S17,Yes
+E0030,S18,Yes
+E0030,S19,Yes
+E0030,S20,Yes
+E0031,S01,Yes
+E0031,S04,Yes
+E0031,S07,Yes
+E0031,S10,No
+E0031,S13,No
+E0031,S16,Yes
+E0031,S19,Yes
+E0032,S01,Yes
+E0032,S02,Yes
+E0032,S03,No
+E0032,S04,Yes
+E0032,S05,Yes
+E0032,S06,No
+E0032,S07,Yes
+E0032,S08,Yes
+E0032,S09,Yes
+E0032,S10,Yes
+E0032,S11,Yes
+E0032,S12,Yes
+E0032,S13,Yes
+E0032,S14,Yes
+E0032,S15,No
+E0032,S16,No
+E0032,S17,No
+E0032,S18,No
+E0032,S19,Yes
+E0032,S20,Yes
+E0033,S01,No
+E0033,S02,No
+E0033,S03,No
+E0033,S04,Yes
+E0033,S05,Yes
+E0033,S06,No
+E0033,S07,Yes
+E0033,S08,Yes
+E0033,S09,No
+E0033,S10,No
+E0033,S11,Yes
+E0033,S12,No
+E0033,S13,Yes
+E0033,S14,Yes
+E0033,S15,Yes
+E0033,S16,Yes
+E0033,S17,Yes
+E0033,S18,No
+E0033,S19,Yes
+E0033,S20,Yes
+E0034,S01,No
+E0034,S02,No
+E0034,S03,No
+E0034,S04,Yes
+E0034,S05,Yes
+E0034,S06,No
+E0034,S07,No
+E0034,S08,Yes
+E0034,S09,Yes
+E0034,S10,No
+E0034,S11,No
+E0034,S12,No
+E0034,S13,No
+E0034,S14,Yes
+E0034,S15,Yes
+E0034,S16,Yes
+E0034,S17,Yes
+E0034,S18,Yes
+E0034,S19,Yes
+E0034,S20,Yes
+E0035,S02,Yes
+E0035,S05,Yes
+E0035,S08,Yes
+E0035,S11,Yes
+E0035,S14,Yes
+E0035,S17,Yes
+E0035,S20,Yes
+E0036,S01,Not required
+E0036,S04,Not required
+E0036,S07,Not required
+E0036,S10,Not required
+E0036,S13,Not required
+E0036,S16,Not required
+E0036,S19,Not required
+E0037,S01,Not required
+E0037,S04,Not required
+E0037,S07,Not required
+E0037,S10,Not required
+E0037,S13,Not required
+E0037,S16,Not required
+E0037,S19,Not required
+E0038,S02,No
+E0038,S05,Yes
+E0038,S08,Yes
+E0038,S11,Yes
+E0038,S14,Yes
+E0038,S17,Yes
+E0038,S20,No
+E0039,S01,No
+E0039,S04,Yes
+E0039,S07,Yes
+E0039,S10,No
+E0039,S13,Yes
+E0039,S16,Yes
+E0039,S19,Yes
+E0040,S01,Not required
+E0040,S02,Not required
+E0040,S03,Not required
+E0040,S04,Not required
+E0040,S05,Not required
+E0040,S06,Not required
+E0040,S07,Not required
+E0040,S08,Not required
+E0040,S09,Not required
+E0040,S10,Not required
+E0040,S11,Not required
+E0040,S12,Not required
+E0040,S13,Not required
+E0040,S14,Not required
+E0040,S15,Not required
+E0040,S16,Not required
+E0040,S17,Not required
+E0040,S18,Not required
+E0040,S19,Not required
+E0040,S20,Not required
+E0041,S01,Not required
+E0041,S02,Not required
+E0041,S03,Not required
+E0041,S04,Not required
+E0041,S05,Not required
+E0041,S06,Not required
+E0041,S07,Not required
+E0041,S08,Not required
+E0041,S09,Not required
+E0041,S10,Not required
+E0041,S11,Not required
+E0041,S12,Not required
+E0041,S13,Not required
+E0041,S14,Not required
+E0041,S15,Not required
+E0041,S16,Not required
+E0041,S17,Not required
+E0041,S18,Not required
+E0041,S19,Not required
+E0041,S20,Not required
+E0042,S03,Not required
+E0042,S06,Not required
+E0042,S09,Not required
+E0042,S12,Not required
+E0042,S15,Not required
+E0042,S18,Not required
+E0043,S01,Yes
+E0043,S02,Yes
+E0043,S03,Yes
+E0043,S04,Yes
+E0043,S05,No
+E0043,S06,Yes
+E0043,S07,Yes
+E0043,S08,Yes
+E0043,S09,Yes
+E0043,S10,Yes
+E0043,S11,Yes
+E0043,S12,Yes
+E0043,S13,Yes
+E0043,S14,Yes
+E0043,S15,Yes
+E0043,S16,Yes
+E0043,S17,Yes
+E0043,S18,Yes
+E0043,S19,Yes
+E0043,S20,Yes
+E0044,S02,Not required
+E0044,S05,Not required
+E0044,S08,Not required
+E0044,S11,Not required
+E0044,S14,Not required
+E0044,S17,Not required
+E0044,S20,Not required
+E0045,S01,Yes
+E0045,S04,No
+E0045,S07,Yes
+E0045,S10,Yes
+E0045,S13,No
+E0045,S16,Yes
+E0045,S19,Yes
+E0046,S01,Yes
+E0046,S02,Yes
+E0046,S03,Yes
+E0046,S04,Yes
+E0046,S05,No
+E0046,S06,No
+E0046,S07,Yes
+E0046,S08,Yes
+E0046,S09,No
+E0046,S10,Yes
+E0046,S11,No
+E0046,S12,No
+E0046,S13,Yes
+E0046,S14,Yes
+E0046,S15,No
+E0046,S16,Yes
+E0046,S17,Yes
+E0046,S18,Yes
+E0046,S19,Yes
+E0046,S20,No
+E0047,S02,No
+E0047,S05,Yes
+E0047,S08,Yes
+E0047,S11,Yes
+E0047,S14,Yes
+E0047,S17,Yes
+E0047,S20,Yes
+E0048,S01,Not required
+E0048,S02,Not required
+E0048,S03,Not required
+E0048,S04,Not required
+E0048,S05,Not required
+E0048,S06,Not required
+E0048,S07,Not required
+E0048,S08,Not required
+E0048,S09,Not required
+E0048,S10,Not required
+E0048,S11,Not required
+E0048,S12,Not required
+E0048,S13,Not required
+E0048,S14,Not required
+E0048,S15,Not required
+E0048,S16,Not required
+E0048,S17,Not required
+E0048,S18,Not required
+E0048,S19,Not required
+E0048,S20,Not required
+E0049,S02,Not required
+E0049,S05,Not required
+E0049,S08,Not required
+E0049,S11,Not required
+E0049,S14,Not required
+E0049,S17,Not required
+E0049,S20,Not required
+E0050,S01,Yes
+E0050,S02,Yes
+E0050,S03,No
+E0050,S04,Yes
+E0050,S05,Yes
+E0050,S06,No
+E0050,S07,Yes
+E0050,S08,Yes
+E0050,S09,Yes
+E0050,S10,Yes
+E0050,S11,Yes
+E0050,S12,No
+E0050,S13,No
+E0050,S14,Yes
+E0050,S15,Yes
+E0050,S16,No
+E0050,S17,Yes
+E0050,S18,Yes
+E0050,S19,Yes
+E0050,S20,Yes
+E0051,S01,Yes
+E0051,S02,Yes
+E0051,S03,Yes
+E0051,S04,No
+E0051,S05,Yes
+E0051,S06,No
+E0051,S07,Yes
+E0051,S08,Yes
+E0051,S09,No
+E0051,S10,Yes
+E0051,S11,Yes
+E0051,S12,Yes
+E0051,S13,No
+E0051,S14,Yes
+E0051,S15,No
+E0051,S16,Yes
+E0051,S17,Yes
+E0051,S18,Yes
+E0051,S19,Yes
+E0051,S20,No
+E0052,S03,Not required
+E0052,S06,Not required
+E0052,S09,Not required
+E0052,S12,Not required
+E0052,S15,Not required
+E0052,S18,Not required
+E0053,S01,Not required
+E0053,S02,Not required
+E0053,S03,Not required
+E0053,S04,Not required
+E0053,S05,Not required
+E0053,S06,Not required
+E0053,S07,Not required
+E0053,S08,Not required
+E0053,S09,Not required
+E0053,S10,Not required
+E0053,S11,Not required
+E0053,S12,Not required
+E0053,S13,Not required
+E0053,S14,Not required
+E0053,S15,Not required
+E0053,S16,Not required
+E0053,S17,Not required
+E0053,S18,Not required
+E0053,S19,Not required
+E0053,S20,Not required
+E0054,S01,Not required
+E0054,S04,Not required
+E0054,S07,Not required
+E0054,S10,Not required
+E0054,S13,Not required
+E0054,S16,Not required
+E0054,S19,Not required
+E0055,S01,Not required
+E0055,S02,Not required
+E0055,S03,Not required
+E0055,S04,Not required
+E0055,S05,Not required
+E0055,S06,Not required
+E0055,S07,Not required
+E0055,S08,Not required
+E0055,S09,Not required
+E0055,S10,Not required
+E0055,S11,Not required
+E0055,S12,Not required
+E0055,S13,Not required
+E0055,S14,Not required
+E0055,S15,Not required
+E0055,S16,Not required
+E0055,S17,Not required
+E0055,S18,Not required
+E0055,S19,Not required
+E0055,S20,Not required
+E0056,S01,Not required
+E0056,S02,Not required
+E0056,S03,Not required
+E0056,S04,Not required
+E0056,S05,Not required
+E0056,S06,Not required
+E0056,S07,Not required
+E0056,S08,Not required
+E0056,S09,Not required
+E0056,S10,Not required
+E0056,S11,Not required
+E0056,S12,Not required
+E0056,S13,Not required
+E0056,S14,Not required
+E0056,S15,Not required
+E0056,S16,Not required
+E0056,S17,Not required
+E0056,S18,Not required
+E0056,S19,Not required
+E0056,S20,Not required
+E0057,S02,Yes
+E0057,S05,Yes
+E0057,S08,Yes
+E0057,S11,Yes
+E0057,S14,No
+E0057,S17,Yes
+E0057,S20,Yes
+E0058,S01,Not required
+E0058,S04,Not required
+E0058,S07,Not required
+E0058,S10,Not required
+E0058,S13,Not required
+E0058,S16,Not required
+E0058,S19,Not required
+E0059,S03,No
+E0059,S06,No
+E0059,S09,Yes
+E0059,S12,Yes
+E0059,S15,No
+E0059,S18,No
+E0060,S01,Yes
+E0060,S02,Yes
+E0060,S03,No
+E0060,S04,Yes
+E0060,S05,Yes
+E0060,S06,No
+E0060,S07,Yes
+E0060,S08,Yes
+E0060,S09,No
+E0060,S10,Yes
+E0060,S11,No
+E0060,S12,No
+E0060,S13,Yes
+E0060,S14,Yes
+E0060,S15,No
+E0060,S16,No
+E0060,S17,Yes
+E0060,S18,Yes
+E0060,S19,No
+E0060,S20,Yes
+E0061,S01,Not required
+E0061,S02,Not required
+E0061,S03,Not required
+E0061,S04,Not required
+E0061,S05,Not required
+E0061,S06,Not required
+E0061,S07,Not required
+E0061,S08,Not required
+E0061,S09,Not required
+E0061,S10,Not required
+E0061,S11,Not required
+E0061,S12,Not required
+E0061,S13,Not required
+E0061,S14,Not required
+E0061,S15,Not required
+E0061,S16,Not required
+E0061,S17,Not required
+E0061,S18,Not required
+E0061,S19,Not required
+E0061,S20,Not required
+E0062,S02,Not required
+E0062,S05,Not required
+E0062,S08,Not required
+E0062,S11,Not required
+E0062,S14,Not required
+E0062,S17,Not required
+E0062,S20,Not required
+E0063,S03,Not required
+E0063,S06,Not required
+E0063,S09,Not required
+E0063,S12,Not required
+E0063,S15,Not required
+E0063,S18,Not required
+E0064,S01,No
+E0064,S02,Yes
+E0064,S03,Yes
+E0064,S04,Yes
+E0064,S05,Yes
+E0064,S06,Yes
+E0064,S07,Yes
+E0064,S08,Yes
+E0064,S09,No
+E0064,S10,Yes
+E0064,S11,Yes
+E0064,S12,No
+E0064,S13,No
+E0064,S14,Yes
+E0064,S15,Yes
+E0064,S16,No
+E0064,S17,Yes
+E0064,S18,Yes
+E0064,S19,No
+E0064,S20,Yes
+E0065,S02,Yes
+E0065,S05,Yes
+E0065,S08,Yes
+E0065,S11,No
+E0065,S14,Yes
+E0065,S17,Yes
+E0065,S20,Yes
+E0066,S03,No
+E0066,S06,No
+E0066,S09,Yes
+E0066,S12,No
+E0066,S15,Yes
+E0066,S18,Yes
+E0067,S01,Yes
+E0067,S02,No
+E0067,S03,No
+E0067,S04,No
+E0067,S05,Yes
+E0067,S06,Yes
+E0067,S07,Yes
+E0067,S08,No
+E0067,S09,Yes
+E0067,S10,Yes
+E0067,S11,Yes
+E0067,S12,Yes
+E0067,S13,Yes
+E0067,S14,Yes
+E0067,S15,Yes
+E0067,S16,Yes
+E0067,S17,Yes
+E0067,S18,No
+E0067,S19,Yes
+E0067,S20,Yes
+E0068,S02,Yes
+E0068,S05,No
+E0068,S08,Yes
+E0068,S11,No
+E0068,S14,Yes
+E0068,S17,Yes
+E0068,S20,Yes
+E0069,S01,No
+E0069,S04,Yes
+E0069,S07,No
+E0069,S10,No
+E0069,S13,Yes
+E0069,S16,No
+E0069,S19,Yes
+E0070,S03,No
+E0070,S06,Yes
+E0070,S09,Yes
+E0070,S12,Yes
+E0070,S15,No
+E0070,S18,Yes
+E0071,S01,Yes
+E0071,S04,No
+E0071,S07,No
+E0071,S10,No
+E0071,S13,No
+E0071,S16,No
+E0071,S19,Yes
+E0072,S01,Yes
+E0072,S02,Yes
+E0072,S03,Yes
+E0072,S04,Yes
+E0072,S05,Yes
+E0072,S06,Yes
+E0072,S07,Yes
+E0072,S08,No
+E0072,S09,No
+E0072,S10,No
+E0072,S11,Yes
+E0072,S12,No
+E0072,S13,Yes
+E0072,S14,Yes
+E0072,S15,Yes
+E0072,S16,Yes
+E0072,S17,Yes
+E0072,S18,No
+E0072,S19,Yes
+E0072,S20,Yes
+E0073,S02,Not required
+E0073,S05,Not required
+E0073,S08,Not required
+E0073,S11,Not required
+E0073,S14,Not required
+E0073,S17,Not required
+E0073,S20,Not required
+E0074,S03,Not required
+E0074,S06,Not required
+E0074,S09,Not required
+E0074,S12,Not required
+E0074,S15,Not required
+E0074,S18,Not required
+E0075,S01,Not required
+E0075,S02,Not required
+E0075,S03,Not required
+E0075,S04,Not required
+E0075,S05,Not required
+E0075,S06,Not required
+E0075,S07,Not required
+E0075,S08,Not required
+E0075,S09,Not required
+E0075,S10,Not required
+E0075,S11,Not required
+E0075,S12,Not required
+E0075,S13,Not required
+E0075,S14,Not required
+E0075,S15,Not required
+E0075,S16,Not required
+E0075,S17,Not required
+E0075,S18,Not required
+E0075,S19,Not required
+E0075,S20,Not required
+E0076,S03,Yes
+E0076,S06,No
+E0076,S09,No
+E0076,S12,Yes
+E0076,S15,Yes
+E0076,S18,Yes
+E0077,S01,Not required
+E0077,S02,Not required
+E0077,S03,Not required
+E0077,S04,Not required
+E0077,S05,Not required
+E0077,S06,Not required
+E0077,S07,Not required
+E0077,S08,Not required
+E0077,S09,Not required
+E0077,S10,Not required
+E0077,S11,Not required
+E0077,S12,Not required
+E0077,S13,Not required
+E0077,S14,Not required
+E0077,S15,Not required
+E0077,S16,Not required
+E0077,S17,Not required
+E0077,S18,Not required
+E0077,S19,Not required
+E0077,S20,Not required
+E0078,S03,No
+E0078,S06,No
+E0078,S09,Yes
+E0078,S12,No
+E0078,S15,Yes
+E0078,S18,Yes
+E0079,S02,Yes
+E0079,S05,Yes
+E0079,S08,Yes
+E0079,S11,No
+E0079,S14,Yes
+E0079,S17,Yes
+E0079,S20,Yes
+E0080,S03,Not required
+E0080,S06,Not required
+E0080,S09,Not required
+E0080,S12,Not required
+E0080,S15,Not required
+E0080,S18,Not required
+E0081,S03,Not required
+E0081,S06,Not required
+E0081,S09,Not required
+E0081,S12,Not required
+E0081,S15,Not required
+E0081,S18,Not required
+E0082,S01,Not required
+E0082,S02,Not required
+E0082,S03,Not required
+E0082,S04,Not required
+E0082,S05,Not required
+E0082,S06,Not required
+E0082,S07,Not required
+E0082,S08,Not required
+E0082,S09,Not required
+E0082,S10,Not required
+E0082,S11,Not required
+E0082,S12,Not required
+E0082,S13,Not required
+E0082,S14,Not required
+E0082,S15,Not required
+E0082,S16,Not required
+E0082,S17,Not required
+E0082,S18,Not required
+E0082,S19,Not required
+E0082,S20,Not required
+E0083,S01,Yes
+E0083,S02,Yes
+E0083,S03,No
+E0083,S04,Yes
+E0083,S05,Yes
+E0083,S06,Yes
+E0083,S07,No
+E0083,S08,No
+E0083,S09,No
+E0083,S10,Yes
+E0083,S11,Yes
+E0083,S12,No
+E0083,S13,Yes
+E0083,S14,Yes
+E0083,S15,Yes
+E0083,S16,Yes
+E0083,S17,Yes
+E0083,S18,No
+E0083,S19,No
+E0083,S20,Yes
+E0084,S02,Yes
+E0084,S05,Yes
+E0084,S08,No
+E0084,S11,No
+E0084,S14,No
+E0084,S17,Yes
+E0084,S20,Yes
+E0085,S01,Yes
+E0085,S02,No
+E0085,S03,Yes
+E0085,S04,Yes
+E0085,S05,No
+E0085,S06,Yes
+E0085,S07,Yes
+E0085,S08,Yes
+E0085,S09,Yes
+E0085,S10,No
+E0085,S11,Yes
+E0085,S12,No
+E0085,S13,No
+E0085,S14,No
+E0085,S15,Yes
+E0085,S16,Yes
+E0085,S17,Yes
+E0085,S18,Yes
+E0085,S19,No
+E0085,S20,Yes
+E0086,S01,Yes
+E0086,S02,Yes
+E0086,S03,Yes
+E0086,S04,Yes
+E0086,S05,Yes
+E0086,S06,Yes
+E0086,S07,No
+E0086,S08,Yes
+E0086,S09,No
+E0086,S10,Yes
+E0086,S11,Yes
+E0086,S12,Yes
+E0086,S13,Yes
+E0086,S14,Yes
+E0086,S15,Yes
+E0086,S16,Yes
+E0086,S17,Yes
+E0086,S18,Yes
+E0086,S19,Yes
+E0086,S20,Yes
+E0087,S01,Not required
+E0087,S02,Not required
+E0087,S03,Not required
+E0087,S04,Not required
+E0087,S05,Not required
+E0087,S06,Not required
+E0087,S07,Not required
+E0087,S08,Not required
+E0087,S09,Not required
+E0087,S10,Not required
+E0087,S11,Not required
+E0087,S12,Not required
+E0087,S13,Not required
+E0087,S14,Not required
+E0087,S15,Not required
+E0087,S16,Not required
+E0087,S17,Not required
+E0087,S18,Not required
+E0087,S19,Not required
+E0087,S20,Not required
+E0088,S01,Not required
+E0088,S02,Not required
+E0088,S03,Not required
+E0088,S04,Not required
+E0088,S05,Not required
+E0088,S06,Not required
+E0088,S07,Not required
+E0088,S08,Not required
+E0088,S09,Not required
+E0088,S10,Not required
+E0088,S11,Not required
+E0088,S12,Not required
+E0088,S13,Not required
+E0088,S14,Not required
+E0088,S15,Not required
+E0088,S16,Not required
+E0088,S17,Not required
+E0088,S18,Not required
+E0088,S19,Not required
+E0088,S20,Not required
+E0089,S01,No
+E0089,S02,Yes
+E0089,S03,No
+E0089,S04,No
+E0089,S05,Yes
+E0089,S06,No
+E0089,S07,No
+E0089,S08,Yes
+E0089,S09,Yes
+E0089,S10,Yes
+E0089,S11,Yes
+E0089,S12,No
+E0089,S13,Yes
+E0089,S14,Yes
+E0089,S15,No
+E0089,S16,Yes
+E0089,S17,Yes
+E0089,S18,No
+E0089,S19,No
+E0089,S20,Yes
+E0090,S01,Not required
+E0090,S04,Not required
+E0090,S07,Not required
+E0090,S10,Not required
+E0090,S13,Not required
+E0090,S16,Not required
+E0090,S19,Not required
+E0091,S01,Yes
+E0091,S02,No
+E0091,S03,Yes
+E0091,S04,Yes
+E0091,S05,Yes
+E0091,S06,No
+E0091,S07,Yes
+E0091,S08,Yes
+E0091,S09,No
+E0091,S10,Yes
+E0091,S11,Yes
+E0091,S12,Yes
+E0091,S13,No
+E0091,S14,Yes
+E0091,S15,No
+E0091,S16,Yes
+E0091,S17,Yes
+E0091,S18,No
+E0091,S19,Yes
+E0091,S20,No
+E0092,S01,Not required
+E0092,S02,Not required
+E0092,S03,Not required
+E0092,S04,Not required
+E0092,S05,Not required
+E0092,S06,Not required
+E0092,S07,Not required
+E0092,S08,Not required
+E0092,S09,Not required
+E0092,S10,Not required
+E0092,S11,Not required
+E0092,S12,Not required
+E0092,S13,Not required
+E0092,S14,Not required
+E0092,S15,Not required
+E0092,S16,Not required
+E0092,S17,Not required
+E0092,S18,Not required
+E0092,S19,Not required
+E0092,S20,Not required
+E0093,S01,Not required
+E0093,S02,Not required
+E0093,S03,Not required
+E0093,S04,Not required
+E0093,S05,Not required
+E0093,S06,Not required
+E0093,S07,Not required
+E0093,S08,Not required
+E0093,S09,Not required
+E0093,S10,Not required
+E0093,S11,Not required
+E0093,S12,Not required
+E0093,S13,Not required
+E0093,S14,Not required
+E0093,S15,Not required
+E0093,S16,Not required
+E0093,S17,Not required
+E0093,S18,Not required
+E0093,S19,Not required
+E0093,S20,Not required
+E0094,S01,Yes
+E0094,S02,No
+E0094,S03,No
+E0094,S04,Yes
+E0094,S05,Yes
+E0094,S06,No
+E0094,S07,Yes
+E0094,S08,Yes
+E0094,S09,Yes
+E0094,S10,No
+E0094,S11,No
+E0094,S12,No
+E0094,S13,Yes
+E0094,S14,Yes
+E0094,S15,Yes
+E0094,S16,Yes
+E0094,S17,Yes
+E0094,S18,Yes
+E0094,S19,No
+E0094,S20,Yes
+E0095,S01,Yes
+E0095,S04,Yes
+E0095,S07,Yes
+E0095,S10,No
+E0095,S13,Yes
+E0095,S16,No
+E0095,S19,Yes
+E0096,S01,Not required
+E0096,S02,Not required
+E0096,S03,Not required
+E0096,S04,Not required
+E0096,S05,Not required
+E0096,S06,Not required
+E0096,S07,Not required
+E0096,S08,Not required
+E0096,S09,Not required
+E0096,S10,Not required
+E0096,S11,Not required
+E0096,S12,Not required
+E0096,S13,Not required
+E0096,S14,Not required
+E0096,S15,Not required
+E0096,S16,Not required
+E0096,S17,Not required
+E0096,S18,Not required
+E0096,S19,Not required
+E0096,S20,Not required
+E0097,S01,Not required
+E0097,S02,Not required
+E0097,S03,Not required
+E0097,S04,Not required
+E0097,S05,Not required
+E0097,S06,Not required
+E0097,S07,Not required
+E0097,S08,Not required
+E0097,S09,Not required
+E0097,S10,Not required
+E0097,S11,Not required
+E0097,S12,Not required
+E0097,S13,Not required
+E0097,S14,Not required
+E0097,S15,Not required
+E0097,S16,Not required
+E0097,S17,Not required
+E0097,S18,Not required
+E0097,S19,Not required
+E0097,S20,Not required
+E0098,S02,No
+E0098,S05,Yes
+E0098,S08,Yes
+E0098,S11,No
+E0098,S14,No
+E0098,S17,Yes
+E0098,S20,Yes
+E0099,S01,Not required
+E0099,S02,Not required
+E0099,S03,Not required
+E0099,S04,Not required
+E0099,S05,Not required
+E0099,S06,Not required
+E0099,S07,Not required
+E0099,S08,Not required
+E0099,S09,Not required
+E0099,S10,Not required
+E0099,S11,Not required
+E0099,S12,Not required
+E0099,S13,Not required
+E0099,S14,Not required
+E0099,S15,Not required
+E0099,S16,Not required
+E0099,S17,Not required
+E0099,S18,Not required
+E0099,S19,Not required
+E0099,S20,Not required
+E0100,S02,Yes
+E0100,S05,Yes
+E0100,S08,Yes
+E0100,S11,No
+E0100,S14,Yes
+E0100,S17,Yes
+E0100,S20,Yes
+E0101,S01,Yes
+E0101,S04,No
+E0101,S07,No
+E0101,S10,No
+E0101,S13,No
+E0101,S16,Yes
+E0101,S19,Yes
+E0102,S01,Yes
+E0102,S04,Yes
+E0102,S07,Yes
+E0102,S10,Yes
+E0102,S13,No
+E0102,S16,Yes
+E0102,S19,Yes
+E0103,S02,Not required
+E0103,S05,Not required
+E0103,S08,Not required
+E0103,S11,Not required
+E0103,S14,Not required
+E0103,S17,Not required
+E0103,S20,Not required
+E0104,S01,Yes
+E0104,S02,No
+E0104,S03,No
+E0104,S04,Yes
+E0104,S05,No
+E0104,S06,No
+E0104,S07,Yes
+E0104,S08,Yes
+E0104,S09,Yes
+E0104,S10,Yes
+E0104,S11,Yes
+E0104,S12,No
+E0104,S13,No
+E0104,S14,No
+E0104,S15,Yes
+E0104,S16,No
+E0104,S17,Yes
+E0104,S18,No
+E0104,S19,Yes
+E0104,S20,Yes
+E0105,S01,Not required
+E0105,S02,Not required
+E0105,S03,Not required
+E0105,S04,Not required
+E0105,S05,Not required
+E0105,S06,Not required
+E0105,S07,Not required
+E0105,S08,Not required
+E0105,S09,Not required
+E0105,S10,Not required
+E0105,S11,Not required
+E0105,S12,Not required
+E0105,S13,Not required
+E0105,S14,Not required
+E0105,S15,Not required
+E0105,S16,Not required
+E0105,S17,Not required
+E0105,S18,Not required
+E0105,S19,Not required
+E0105,S20,Not required
+E0106,S03,Not required
+E0106,S06,Not required
+E0106,S09,Not required
+E0106,S12,Not required
+E0106,S15,Not required
+E0106,S18,Not required
+E0107,S01,Not required
+E0107,S02,Not required
+E0107,S03,Not required
+E0107,S04,Not required
+E0107,S05,Not required
+E0107,S06,Not required
+E0107,S07,Not required
+E0107,S08,Not required
+E0107,S09,Not required
+E0107,S10,Not required
+E0107,S11,Not required
+E0107,S12,Not required
+E0107,S13,Not required
+E0107,S14,Not required
+E0107,S15,Not required
+E0107,S16,Not required
+E0107,S17,Not required
+E0107,S18,Not required
+E0107,S19,Not required
+E0107,S20,Not required
+E0108,S01,Not required
+E0108,S02,Not required
+E0108,S03,Not required
+E0108,S04,Not required
+E0108,S05,Not required
+E0108,S06,Not required
+E0108,S07,Not required
+E0108,S08,Not required
+E0108,S09,Not required
+E0108,S10,Not required
+E0108,S11,Not required
+E0108,S12,Not required
+E0108,S13,Not required
+E0108,S14,Not required
+E0108,S15,Not required
+E0108,S16,Not required
+E0108,S17,Not required
+E0108,S18,Not required
+E0108,S19,Not required
+E0108,S20,Not required
+E0109,S01,Not required
+E0109,S02,Not required
+E0109,S03,Not required
+E0109,S04,Not required
+E0109,S05,Not required
+E0109,S06,Not required
+E0109,S07,Not required
+E0109,S08,Not required
+E0109,S09,Not required
+E0109,S10,Not required
+E0109,S11,Not required
+E0109,S12,Not required
+E0109,S13,Not required
+E0109,S14,Not required
+E0109,S15,Not required
+E0109,S16,Not required
+E0109,S17,Not required
+E0109,S18,Not required
+E0109,S19,Not required
+E0109,S20,Not required
+E0110,S01,Not required
+E0110,S02,Not required
+E0110,S03,Not required
+E0110,S04,Not required
+E0110,S05,Not required
+E0110,S06,Not required
+E0110,S07,Not required
+E0110,S08,Not required
+E0110,S09,Not required
+E0110,S10,Not required
+E0110,S11,Not required
+E0110,S12,Not required
+E0110,S13,Not required
+E0110,S14,Not required
+E0110,S15,Not required
+E0110,S16,Not required
+E0110,S17,Not required
+E0110,S18,Not required
+E0110,S19,Not required
+E0110,S20,Not required
+E0111,S01,Yes
+E0111,S04,Yes
+E0111,S07,No
+E0111,S10,Yes
+E0111,S13,Yes
+E0111,S16,Yes
+E0111,S19,Yes
+E0112,S01,Yes
+E0112,S02,Yes
+E0112,S03,No
+E0112,S04,Yes
+E0112,S05,Yes
+E0112,S06,No
+E0112,S07,No
+E0112,S08,No
+E0112,S09,No
+E0112,S10,Yes
+E0112,S11,Yes
+E0112,S12,No
+E0112,S13,Yes
+E0112,S14,Yes
+E0112,S15,No
+E0112,S16,Yes
+E0112,S17,Yes
+E0112,S18,Yes
+E0112,S19,No
+E0112,S20,Yes
+E0113,S03,Not required
+E0113,S06,Not required
+E0113,S09,Not required
+E0113,S12,Not required
+E0113,S15,Not required
+E0113,S18,Not required
+E0114,S01,Yes
+E0114,S02,Yes
+E0114,S03,No
+E0114,S04,Yes
+E0114,S05,Yes
+E0114,S06,No
+E0114,S07,No
+E0114,S08,Yes
+E0114,S09,Yes
+E0114,S10,Yes
+E0114,S11,Yes
+E0114,S12,No
+E0114,S13,Yes
+E0114,S14,Yes
+E0114,S15,No
+E0114,S16,Yes
+E0114,S17,Yes
+E0114,S18,No
+E0114,S19,Yes
+E0114,S20,No
+E0115,S01,Yes
+E0115,S02,Yes
+E0115,S03,No
+E0115,S04,Yes
+E0115,S05,Yes
+E0115,S06,No
+E0115,S07,Yes
+E0115,S08,Yes
+E0115,S09,Yes
+E0115,S10,Yes
+E0115,S11,No
+E0115,S12,Yes
+E0115,S13,Yes
+E0115,S14,Yes
+E0115,S15,No
+E0115,S16,Yes
+E0115,S17,Yes
+E0115,S18,Yes
+E0115,S19,Yes
+E0115,S20,No
+E0116,S01,Not required
+E0116,S04,Not required
+E0116,S07,Not required
+E0116,S10,Not required
+E0116,S13,Not required
+E0116,S16,Not required
+E0116,S19,Not required
+E0117,S01,Yes
+E0117,S02,Yes
+E0117,S03,No
+E0117,S04,No
+E0117,S05,Yes
+E0117,S06,Yes
+E0117,S07,No
+E0117,S08,No
+E0117,S09,No
+E0117,S10,Yes
+E0117,S11,Yes
+E0117,S12,Yes
+E0117,S13,Yes
+E0117,S14,Yes
+E0117,S15,Yes
+E0117,S16,Yes
+E0117,S17,Yes
+E0117,S18,Yes
+E0117,S19,Yes
+E0117,S20,Yes
+E0118,S01,Not required
+E0118,S04,Not required
+E0118,S07,Not required
+E0118,S10,Not required
+E0118,S13,Not required
+E0118,S16,Not required
+E0118,S19,Not required
+E0119,S01,Not required
+E0119,S04,Not required
+E0119,S07,Not required
+E0119,S10,Not required
+E0119,S13,Not required
+E0119,S16,Not required
+E0119,S19,Not required
+E0120,S03,Yes
+E0120,S06,No
+E0120,S09,No
+E0120,S12,No
+E0120,S15,No
+E0120,S18,No
+E0121,S01,Not required
+E0121,S02,Not required
+E0121,S03,Not required
+E0121,S04,Not required
+E0121,S05,Not required
+E0121,S06,Not required
+E0121,S07,Not required
+E0121,S08,Not required
+E0121,S09,Not required
+E0121,S10,Not required
+E0121,S11,Not required
+E0121,S12,Not required
+E0121,S13,Not required
+E0121,S14,Not required
+E0121,S15,Not required
+E0121,S16,Not required
+E0121,S17,Not required
+E0121,S18,Not required
+E0121,S19,Not required
+E0121,S20,Not required
+E0122,S01,Not required
+E0122,S02,Not required
+E0122,S03,Not required
+E0122,S04,Not required
+E0122,S05,Not required
+E0122,S06,Not required
+E0122,S07,Not required
+E0122,S08,Not required
+E0122,S09,Not required
+E0122,S10,Not required
+E0122,S11,Not required
+E0122,S12,Not required
+E0122,S13,Not required
+E0122,S14,Not required
+E0122,S15,Not required
+E0122,S16,Not required
+E0122,S17,Not required
+E0122,S18,Not required
+E0122,S19,Not required
+E0122,S20,Not required
+E0123,S01,No
+E0123,S04,Yes
+E0123,S07,Yes
+E0123,S10,Yes
+E0123,S13,Yes
+E0123,S16,Yes
+E0123,S19,Yes
+E0124,S01,Not required
+E0124,S04,Not required
+E0124,S07,Not required
+E0124,S10,Not required
+E0124,S13,Not required
+E0124,S16,Not required
+E0124,S19,Not required
+E0125,S01,Not required
+E0125,S04,Not required
+E0125,S07,Not required
+E0125,S10,Not required
+E0125,S13,Not required
+E0125,S16,Not required
+E0125,S19,Not required
+E0126,S01,Not required
+E0126,S02,Not required
+E0126,S03,Not required
+E0126,S04,Not required
+E0126,S05,Not required
+E0126,S06,Not required
+E0126,S07,Not required
+E0126,S08,Not required
+E0126,S09,Not required
+E0126,S10,Not required
+E0126,S11,Not required
+E0126,S12,Not required
+E0126,S13,Not required
+E0126,S14,Not required
+E0126,S15,Not required
+E0126,S16,Not required
+E0126,S17,Not required
+E0126,S18,Not required
+E0126,S19,Not required
+E0126,S20,Not required
+E0127,S01,Yes
+E0127,S02,Yes
+E0127,S03,No
+E0127,S04,Yes
+E0127,S05,Yes
+E0127,S06,No
+E0127,S07,Yes
+E0127,S08,Yes
+E0127,S09,Yes
+E0127,S10,Yes
+E0127,S11,Yes
+E0127,S12,Yes
+E0127,S13,Yes
+E0127,S14,Yes
+E0127,S15,No
+E0127,S16,Yes
+E0127,S17,No
+E0127,S18,Yes
+E0127,S19,Yes
+E0127,S20,Yes
+E0128,S01,No
+E0128,S02,Yes
+E0128,S03,No
+E0128,S04,Yes
+E0128,S05,Yes
+E0128,S06,No
+E0128,S07,Yes
+E0128,S08,No
+E0128,S09,Yes
+E0128,S10,Yes
+E0128,S11,No
+E0128,S12,No
+E0128,S13,Yes
+E0128,S14,Yes
+E0128,S15,No
+E0128,S16,Yes
+E0128,S17,Yes
+E0128,S18,No
+E0128,S19,Yes
+E0128,S20,No
+E0129,S01,No
+E0129,S02,Yes
+E0129,S03,No
+E0129,S04,Yes
+E0129,S05,Yes
+E0129,S06,No
+E0129,S07,Yes
+E0129,S08,Yes
+E0129,S09,No
+E0129,S10,No
+E0129,S11,Yes
+E0129,S12,No
+E0129,S13,Yes
+E0129,S14,No
+E0129,S15,Yes
+E0129,S16,Yes
+E0129,S17,Yes
+E0129,S18,Yes
+E0129,S19,Yes
+E0129,S20,Yes
+E0130,S01,Yes
+E0130,S02,No
+E0130,S03,Yes
+E0130,S04,Yes
+E0130,S05,No
+E0130,S06,No
+E0130,S07,Yes
+E0130,S08,Yes
+E0130,S09,Yes
+E0130,S10,Yes
+E0130,S11,Yes
+E0130,S12,No
+E0130,S13,Yes
+E0130,S14,No
+E0130,S15,Yes
+E0130,S16,No
+E0130,S17,Yes
+E0130,S18,No
+E0130,S19,No
+E0130,S20,Yes
+E0131,S01,Yes
+E0131,S02,No
+E0131,S03,No
+E0131,S04,Yes
+E0131,S05,Yes
+E0131,S06,Yes
+E0131,S07,Yes
+E0131,S08,No
+E0131,S09,No
+E0131,S10,Yes
+E0131,S11,Yes
+E0131,S12,Yes
+E0131,S13,Yes
+E0131,S14,No
+E0131,S15,Yes
+E0131,S16,Yes
+E0131,S17,Yes
+E0131,S18,No
+E0131,S19,No
+E0131,S20,No
+E0132,S01,Yes
+E0132,S02,Yes
+E0132,S03,Yes
+E0132,S04,Yes
+E0132,S05,Yes
+E0132,S06,No
+E0132,S07,Yes
+E0132,S08,No
+E0132,S09,Yes
+E0132,S10,Yes
+E0132,S11,Yes
+E0132,S12,No
+E0132,S13,No
+E0132,S14,Yes
+E0132,S15,No
+E0132,S16,No
+E0132,S17,Yes
+E0132,S18,Yes
+E0132,S19,Yes
+E0132,S20,Yes
+E0133,S03,Not required
+E0133,S06,Not required
+E0133,S09,Not required
+E0133,S12,Not required
+E0133,S15,Not required
+E0133,S18,Not required
+E0134,S01,Not required
+E0134,S04,Not required
+E0134,S07,Not required
+E0134,S10,Not required
+E0134,S13,Not required
+E0134,S16,Not required
+E0134,S19,Not required
+E0135,S01,Yes
+E0135,S04,No
+E0135,S07,Yes
+E0135,S10,Yes
+E0135,S13,No
+E0135,S16,Yes
+E0135,S19,Yes
+E0136,S01,Yes
+E0136,S02,No
+E0136,S03,Yes
+E0136,S04,Yes
+E0136,S05,No
+E0136,S06,Yes
+E0136,S07,Yes
+E0136,S08,Yes
+E0136,S09,No
+E0136,S10,Yes
+E0136,S11,Yes
+E0136,S12,Yes
+E0136,S13,No
+E0136,S14,Yes
+E0136,S15,No
+E0136,S16,Yes
+E0136,S17,No
+E0136,S18,Yes
+E0136,S19,Yes
+E0136,S20,Yes
+E0137,S01,Not required
+E0137,S02,Not required
+E0137,S03,Not required
+E0137,S04,Not required
+E0137,S05,Not required
+E0137,S06,Not required
+E0137,S07,Not required
+E0137,S08,Not required
+E0137,S09,Not required
+E0137,S10,Not required
+E0137,S11,Not required
+E0137,S12,Not required
+E0137,S13,Not required
+E0137,S14,Not required
+E0137,S15,Not required
+E0137,S16,Not required
+E0137,S17,Not required
+E0137,S18,Not required
+E0137,S19,Not required
+E0137,S20,Not required
+E0138,S01,Not required
+E0138,S02,Not required
+E0138,S03,Not required
+E0138,S04,Not required
+E0138,S05,Not required
+E0138,S06,Not required
+E0138,S07,Not required
+E0138,S08,Not required
+E0138,S09,Not required
+E0138,S10,Not required
+E0138,S11,Not required
+E0138,S12,Not required
+E0138,S13,Not required
+E0138,S14,Not required
+E0138,S15,Not required
+E0138,S16,Not required
+E0138,S17,Not required
+E0138,S18,Not required
+E0138,S19,Not required
+E0138,S20,Not required
+E0139,S03,No
+E0139,S06,Yes
+E0139,S09,Yes
+E0139,S12,No
+E0139,S15,Yes
+E0139,S18,No
+E0140,S01,Not required
+E0140,S04,Not required
+E0140,S07,Not required
+E0140,S10,Not required
+E0140,S13,Not required
+E0140,S16,Not required
+E0140,S19,Not required
+E0141,S01,Yes
+E0141,S04,No
+E0141,S07,Yes
+E0141,S10,Yes
+E0141,S13,No
+E0141,S16,Yes
+E0141,S19,Yes
+E0142,S02,Yes
+E0142,S05,Yes
+E0142,S08,Yes
+E0142,S11,Yes
+E0142,S14,Yes
+E0142,S17,Yes
+E0142,S20,No
+E0143,S01,Not required
+E0143,S02,Not required
+E0143,S03,Not required
+E0143,S04,Not required
+E0143,S05,Not required
+E0143,S06,Not required
+E0143,S07,Not required
+E0143,S08,Not required
+E0143,S09,Not required
+E0143,S10,Not required
+E0143,S11,Not required
+E0143,S12,Not required
+E0143,S13,Not required
+E0143,S14,Not required
+E0143,S15,Not required
+E0143,S16,Not required
+E0143,S17,Not required
+E0143,S18,Not required
+E0143,S19,Not required
+E0143,S20,Not required
+E0144,S02,Yes
+E0144,S05,Yes
+E0144,S08,No
+E0144,S11,Yes
+E0144,S14,Yes
+E0144,S17,Yes
+E0144,S20,Yes
+E0145,S01,Not required
+E0145,S04,Not required
+E0145,S07,Not required
+E0145,S10,Not required
+E0145,S13,Not required
+E0145,S16,Not required
+E0145,S19,Not required
+E0146,S01,Not required
+E0146,S02,Not required
+E0146,S03,Not required
+E0146,S04,Not required
+E0146,S05,Not required
+E0146,S06,Not required
+E0146,S07,Not required
+E0146,S08,Not required
+E0146,S09,Not required
+E0146,S10,Not required
+E0146,S11,Not required
+E0146,S12,Not required
+E0146,S13,Not required
+E0146,S14,Not required
+E0146,S15,Not required
+E0146,S16,Not required
+E0146,S17,Not required
+E0146,S18,Not required
+E0146,S19,Not required
+E0146,S20,Not required
+E0147,S01,No
+E0147,S04,Yes
+E0147,S07,Yes
+E0147,S10,No
+E0147,S13,Yes
+E0147,S16,Yes
+E0147,S19,Yes
+E0148,S01,Not required
+E0148,S02,Not required
+E0148,S03,Not required
+E0148,S04,Not required
+E0148,S05,Not required
+E0148,S06,Not required
+E0148,S07,Not required
+E0148,S08,Not required
+E0148,S09,Not required
+E0148,S10,Not required
+E0148,S11,Not required
+E0148,S12,Not required
+E0148,S13,Not required
+E0148,S14,Not required
+E0148,S15,Not required
+E0148,S16,Not required
+E0148,S17,Not required
+E0148,S18,Not required
+E0148,S19,Not required
+E0148,S20,Not required
+E0149,S01,Yes
+E0149,S02,Yes
+E0149,S03,Yes
+E0149,S04,Yes
+E0149,S05,Yes
+E0149,S06,No
+E0149,S07,Yes
+E0149,S08,Yes
+E0149,S09,Yes
+E0149,S10,Yes
+E0149,S11,No
+E0149,S12,No
+E0149,S13,Yes
+E0149,S14,No
+E0149,S15,Yes
+E0149,S16,Yes
+E0149,S17,Yes
+E0149,S18,Yes
+E0149,S19,Yes
+E0149,S20,No
+E0150,S01,Yes
+E0150,S04,No
+E0150,S07,Yes
+E0150,S10,No
+E0150,S13,Yes
+E0150,S16,Yes
+E0150,S19,No
+E0151,S01,Yes
+E0151,S04,No
+E0151,S07,Yes
+E0151,S10,Yes
+E0151,S13,Yes
+E0151,S16,Yes
+E0151,S19,No
+E0152,S01,No
+E0152,S02,No
+E0152,S03,Yes
+E0152,S04,Yes
+E0152,S05,Yes
+E0152,S06,No
+E0152,S07,No
+E0152,S08,Yes
+E0152,S09,No
+E0152,S10,Yes
+E0152,S11,Yes
+E0152,S12,Yes
+E0152,S13,Yes
+E0152,S14,Yes
+E0152,S15,No
+E0152,S16,Yes
+E0152,S17,Yes
+E0152,S18,Yes
+E0152,S19,Yes
+E0152,S20,Yes
+E0153,S01,Yes
+E0153,S02,No
+E0153,S03,Yes
+E0153,S04,No
+E0153,S05,No
+E0153,S06,No
+E0153,S07,Yes
+E0153,S08,Yes
+E0153,S09,No
+E0153,S10,Yes
+E0153,S11,Yes
+E0153,S12,No
+E0153,S13,Yes
+E0153,S14,Yes
+E0153,S15,Yes
+E0153,S16,Yes
+E0153,S17,Yes
+E0153,S18,No
+E0153,S19,Yes
+E0153,S20,Yes
+E0154,S01,Not required
+E0154,S02,Not required
+E0154,S03,Not required
+E0154,S04,Not required
+E0154,S05,Not required
+E0154,S06,Not required
+E0154,S07,Not required
+E0154,S08,Not required
+E0154,S09,Not required
+E0154,S10,Not required
+E0154,S11,Not required
+E0154,S12,Not required
+E0154,S13,Not required
+E0154,S14,Not required
+E0154,S15,Not required
+E0154,S16,Not required
+E0154,S17,Not required
+E0154,S18,Not required
+E0154,S19,Not required
+E0154,S20,Not required
+E0155,S01,Yes
+E0155,S02,No
+E0155,S03,Yes
+E0155,S04,Yes
+E0155,S05,Yes
+E0155,S06,No
+E0155,S07,Yes
+E0155,S08,Yes
+E0155,S09,Yes
+E0155,S10,Yes
+E0155,S11,Yes
+E0155,S12,No
+E0155,S13,Yes
+E0155,S14,Yes
+E0155,S15,Yes
+E0155,S16,Yes
+E0155,S17,Yes
+E0155,S18,No
+E0155,S19,No
+E0155,S20,Yes
+E0156,S01,Not required
+E0156,S02,Not required
+E0156,S03,Not required
+E0156,S04,Not required
+E0156,S05,Not required
+E0156,S06,Not required
+E0156,S07,Not required
+E0156,S08,Not required
+E0156,S09,Not required
+E0156,S10,Not required
+E0156,S11,Not required
+E0156,S12,Not required
+E0156,S13,Not required
+E0156,S14,Not required
+E0156,S15,Not required
+E0156,S16,Not required
+E0156,S17,Not required
+E0156,S18,Not required
+E0156,S19,Not required
+E0156,S20,Not required
+E0157,S03,No
+E0157,S06,Yes
+E0157,S09,No
+E0157,S12,Yes
+E0157,S15,No
+E0157,S18,No
+E0158,S01,No
+E0158,S04,Yes
+E0158,S07,Yes
+E0158,S10,Yes
+E0158,S13,Yes
+E0158,S16,Yes
+E0158,S19,Yes
+E0159,S03,Yes
+E0159,S06,Yes
+E0159,S09,No
+E0159,S12,No
+E0159,S15,Yes
+E0159,S18,No
+E0160,S01,Yes
+E0160,S02,No
+E0160,S03,No
+E0160,S04,Yes
+E0160,S05,Yes
+E0160,S06,No
+E0160,S07,Yes
+E0160,S08,Yes
+E0160,S09,Yes
+E0160,S10,Yes
+E0160,S11,Yes
+E0160,S12,Yes
+E0160,S13,Yes
+E0160,S14,No
+E0160,S15,No
+E0160,S16,Yes
+E0160,S17,Yes
+E0160,S18,Yes
+E0160,S19,Yes
+E0160,S20,No
+E0161,S01,No
+E0161,S02,Yes
+E0161,S03,No
+E0161,S04,Yes
+E0161,S05,No
+E0161,S06,Yes
+E0161,S07,Yes
+E0161,S08,No
+E0161,S09,Yes
+E0161,S10,Yes
+E0161,S11,Yes
+E0161,S12,No
+E0161,S13,Yes
+E0161,S14,Yes
+E0161,S15,Yes
+E0161,S16,Yes
+E0161,S17,No
+E0161,S18,Yes
+E0161,S19,Yes
+E0161,S20,Yes
+E0162,S03,Not required
+E0162,S06,Not required
+E0162,S09,Not required
+E0162,S12,Not required
+E0162,S15,Not required
+E0162,S18,Not required
+E0163,S01,Not required
+E0163,S02,Not required
+E0163,S03,Not required
+E0163,S04,Not required
+E0163,S05,Not required
+E0163,S06,Not required
+E0163,S07,Not required
+E0163,S08,Not required
+E0163,S09,Not required
+E0163,S10,Not required
+E0163,S11,Not required
+E0163,S12,Not required
+E0163,S13,Not required
+E0163,S14,Not required
+E0163,S15,Not required
+E0163,S16,Not required
+E0163,S17,Not required
+E0163,S18,Not required
+E0163,S19,Not required
+E0163,S20,Not required
+E0164,S03,Not required
+E0164,S06,Not required
+E0164,S09,Not required
+E0164,S12,Not required
+E0164,S15,Not required
+E0164,S18,Not required
+E0165,S03,No
+E0165,S06,No
+E0165,S09,No
+E0165,S12,No
+E0165,S15,No
+E0165,S18,Yes
+E0166,S01,Not required
+E0166,S04,Not required
+E0166,S07,Not required
+E0166,S10,Not required
+E0166,S13,Not required
+E0166,S16,Not required
+E0166,S19,Not required
+E0167,S01,Yes
+E0167,S02,Yes
+E0167,S03,No
+E0167,S04,No
+E0167,S05,Yes
+E0167,S06,Yes
+E0167,S07,Yes
+E0167,S08,Yes
+E0167,S09,No
+E0167,S10,Yes
+E0167,S11,Yes
+E0167,S12,No
+E0167,S13,Yes
+E0167,S14,Yes
+E0167,S15,No
+E0167,S16,No
+E0167,S17,Yes
+E0167,S18,No
+E0167,S19,Yes
+E0167,S20,Yes
+E0168,S02,No
+E0168,S05,Yes
+E0168,S08,Yes
+E0168,S11,Yes
+E0168,S14,Yes
+E0168,S17,Yes
+E0168,S20,Yes
+E0169,S03,Not required
+E0169,S06,Not required
+E0169,S09,Not required
+E0169,S12,Not required
+E0169,S15,Not required
+E0169,S18,Not required
+E0170,S01,Not required
+E0170,S02,Not required
+E0170,S03,Not required
+E0170,S04,Not required
+E0170,S05,Not required
+E0170,S06,Not required
+E0170,S07,Not required
+E0170,S08,Not required
+E0170,S09,Not required
+E0170,S10,Not required
+E0170,S11,Not required
+E0170,S12,Not required
+E0170,S13,Not required
+E0170,S14,Not required
+E0170,S15,Not required
+E0170,S16,Not required
+E0170,S17,Not required
+E0170,S18,Not required
+E0170,S19,Not required
+E0170,S20,Not required
+E0171,S03,No
+E0171,S06,No
+E0171,S09,Yes
+E0171,S12,No
+E0171,S15,No
+E0171,S18,Yes
+E0172,S03,Yes
+E0172,S06,Yes
+E0172,S09,Yes
+E0172,S12,No
+E0172,S15,No
+E0172,S18,No
+E0173,S01,Yes
+E0173,S02,No
+E0173,S03,Yes
+E0173,S04,Yes
+E0173,S05,No
+E0173,S06,Yes
+E0173,S07,Yes
+E0173,S08,Yes
+E0173,S09,No
+E0173,S10,No
+E0173,S11,Yes
+E0173,S12,No
+E0173,S13,No
+E0173,S14,Yes
+E0173,S15,No
+E0173,S16,Yes
+E0173,S17,Yes
+E0173,S18,No
+E0173,S19,Yes
+E0173,S20,No
+E0174,S01,Yes
+E0174,S02,No
+E0174,S03,No
+E0174,S04,Yes
+E0174,S05,Yes
+E0174,S06,No
+E0174,S07,Yes
+E0174,S08,Yes
+E0174,S09,No
+E0174,S10,Yes
+E0174,S11,No
+E0174,S12,No
+E0174,S13,Yes
+E0174,S14,No
+E0174,S15,No
+E0174,S16,Yes
+E0174,S17,Yes
+E0174,S18,Yes
+E0174,S19,Yes
+E0174,S20,No
+E0175,S01,Yes
+E0175,S04,Yes
+E0175,S07,Yes
+E0175,S10,Yes
+E0175,S13,Yes
+E0175,S16,Yes
+E0175,S19,Yes
+E0176,S03,Yes
+E0176,S06,Yes
+E0176,S09,Yes
+E0176,S12,No
+E0176,S15,No
+E0176,S18,No
+E0177,S01,Not required
+E0177,S02,Not required
+E0177,S03,Not required
+E0177,S04,Not required
+E0177,S05,Not required
+E0177,S06,Not required
+E0177,S07,Not required
+E0177,S08,Not required
+E0177,S09,Not required
+E0177,S10,Not required
+E0177,S11,Not required
+E0177,S12,Not required
+E0177,S13,Not required
+E0177,S14,Not required
+E0177,S15,Not required
+E0177,S16,Not required
+E0177,S17,Not required
+E0177,S18,Not required
+E0177,S19,Not required
+E0177,S20,Not required
+E0178,S01,No
+E0178,S02,Yes
+E0178,S03,No
+E0178,S04,Yes
+E0178,S05,Yes
+E0178,S06,Yes
+E0178,S07,Yes
+E0178,S08,Yes
+E0178,S09,Yes
+E0178,S10,Yes
+E0178,S11,Yes
+E0178,S12,No
+E0178,S13,No
+E0178,S14,No
+E0178,S15,No
+E0178,S16,Yes
+E0178,S17,Yes
+E0178,S18,Yes
+E0178,S19,No
+E0178,S20,Yes
+E0179,S02,No
+E0179,S05,No
+E0179,S08,No
+E0179,S11,No
+E0179,S14,Yes
+E0179,S17,Yes
+E0179,S20,Yes
+E0180,S01,Not required
+E0180,S02,Not required
+E0180,S03,Not required
+E0180,S04,Not required
+E0180,S05,Not required
+E0180,S06,Not required
+E0180,S07,Not required
+E0180,S08,Not required
+E0180,S09,Not required
+E0180,S10,Not required
+E0180,S11,Not required
+E0180,S12,Not required
+E0180,S13,Not required
+E0180,S14,Not required
+E0180,S15,Not required
+E0180,S16,Not required
+E0180,S17,Not required
+E0180,S18,Not required
+E0180,S19,Not required
+E0180,S20,Not required
+E0181,S01,Not required
+E0181,S02,Not required
+E0181,S03,Not required
+E0181,S04,Not required
+E0181,S05,Not required
+E0181,S06,Not required
+E0181,S07,Not required
+E0181,S08,Not required
+E0181,S09,Not required
+E0181,S10,Not required
+E0181,S11,Not required
+E0181,S12,Not required
+E0181,S13,Not required
+E0181,S14,Not required
+E0181,S15,Not required
+E0181,S16,Not required
+E0181,S17,Not required
+E0181,S18,Not required
+E0181,S19,Not required
+E0181,S20,Not required
+E0182,S03,Yes
+E0182,S06,No
+E0182,S09,Yes
+E0182,S12,No
+E0182,S15,No
+E0182,S18,Yes
+E0183,S03,No
+E0183,S06,Yes
+E0183,S09,No
+E0183,S12,No
+E0183,S15,No
+E0183,S18,Yes
+E0184,S01,No
+E0184,S02,No
+E0184,S03,No
+E0184,S04,Yes
+E0184,S05,Yes
+E0184,S06,Yes
+E0184,S07,No
+E0184,S08,Yes
+E0184,S09,Yes
+E0184,S10,No
+E0184,S11,No
+E0184,S12,No
+E0184,S13,Yes
+E0184,S14,Yes
+E0184,S15,Yes
+E0184,S16,Yes
+E0184,S17,No
+E0184,S18,No
+E0184,S19,No
+E0184,S20,Yes
+E0185,S01,Not required
+E0185,S02,Not required
+E0185,S03,Not required
+E0185,S04,Not required
+E0185,S05,Not required
+E0185,S06,Not required
+E0185,S07,Not required
+E0185,S08,Not required
+E0185,S09,Not required
+E0185,S10,Not required
+E0185,S11,Not required
+E0185,S12,Not required
+E0185,S13,Not required
+E0185,S14,Not required
+E0185,S15,Not required
+E0185,S16,Not required
+E0185,S17,Not required
+E0185,S18,Not required
+E0185,S19,Not required
+E0185,S20,Not required
+E0186,S02,Not required
+E0186,S05,Not required
+E0186,S08,Not required
+E0186,S11,Not required
+E0186,S14,Not required
+E0186,S17,Not required
+E0186,S20,Not required
+E0187,S02,No
+E0187,S05,Yes
+E0187,S08,Yes
+E0187,S11,Yes
+E0187,S14,No
+E0187,S17,No
+E0187,S20,Yes
+E0188,S01,Yes
+E0188,S02,Yes
+E0188,S03,Yes
+E0188,S04,Yes
+E0188,S05,No
+E0188,S06,Yes
+E0188,S07,Yes
+E0188,S08,Yes
+E0188,S09,Yes
+E0188,S10,Yes
+E0188,S11,Yes
+E0188,S12,Yes
+E0188,S13,Yes
+E0188,S14,Yes
+E0188,S15,No
+E0188,S16,Yes
+E0188,S17,Yes
+E0188,S18,No
+E0188,S19,Yes
+E0188,S20,Yes
+E0189,S01,No
+E0189,S02,Yes
+E0189,S03,No
+E0189,S04,Yes
+E0189,S05,Yes
+E0189,S06,Yes
+E0189,S07,Yes
+E0189,S08,Yes
+E0189,S09,Yes
+E0189,S10,No
+E0189,S11,Yes
+E0189,S12,No
+E0189,S13,Yes
+E0189,S14,Yes
+E0189,S15,No
+E0189,S16,Yes
+E0189,S17,Yes
+E0189,S18,No
+E0189,S19,Yes
+E0189,S20,Yes
+E0190,S02,No
+E0190,S05,Yes
+E0190,S08,Yes
+E0190,S11,Yes
+E0190,S14,No
+E0190,S17,Yes
+E0190,S20,Yes
+E0191,S01,Not required
+E0191,S02,Not required
+E0191,S03,Not required
+E0191,S04,Not required
+E0191,S05,Not required
+E0191,S06,Not required
+E0191,S07,Not required
+E0191,S08,Not required
+E0191,S09,Not required
+E0191,S10,Not required
+E0191,S11,Not required
+E0191,S12,Not required
+E0191,S13,Not required
+E0191,S14,Not required
+E0191,S15,Not required
+E0191,S16,Not required
+E0191,S17,Not required
+E0191,S18,Not required
+E0191,S19,Not required
+E0191,S20,Not required
+E0192,S02,No
+E0192,S05,Yes
+E0192,S08,Yes
+E0192,S11,Yes
+E0192,S14,Yes
+E0192,S17,Yes
+E0192,S20,Yes
+E0193,S03,Not required
+E0193,S06,Not required
+E0193,S09,Not required
+E0193,S12,Not required
+E0193,S15,Not required
+E0193,S18,Not required
+E0194,S03,Not required
+E0194,S06,Not required
+E0194,S09,Not required
+E0194,S12,Not required
+E0194,S15,Not required
+E0194,S18,Not required
+E0195,S01,Not required
+E0195,S02,Not required
+E0195,S03,Not required
+E0195,S04,Not required
+E0195,S05,Not required
+E0195,S06,Not required
+E0195,S07,Not required
+E0195,S08,Not required
+E0195,S09,Not required
+E0195,S10,Not required
+E0195,S11,Not required
+E0195,S12,Not required
+E0195,S13,Not required
+E0195,S14,Not required
+E0195,S15,Not required
+E0195,S16,Not required
+E0195,S17,Not required
+E0195,S18,Not required
+E0195,S19,Not required
+E0195,S20,Not required
+E0196,S03,Yes
+E0196,S06,Yes
+E0196,S09,No
+E0196,S12,No
+E0196,S15,No
+E0196,S18,No
+E0197,S03,Not required
+E0197,S06,Not required
+E0197,S09,Not required
+E0197,S12,Not required
+E0197,S15,Not required
+E0197,S18,Not required
+E0198,S02,Yes
+E0198,S05,No
+E0198,S08,Yes
+E0198,S11,Yes
+E0198,S14,Yes
+E0198,S17,Yes
+E0198,S20,No
+E0199,S03,Yes
+E0199,S06,Yes
+E0199,S09,Yes
+E0199,S12,No
+E0199,S15,No
+E0199,S18,Yes
+E0200,S01,Not required
+E0200,S04,Not required
+E0200,S07,Not required
+E0200,S10,Not required
+E0200,S13,Not required
+E0200,S16,Not required
+E0200,S19,Not required
+E0201,S01,Not required
+E0201,S02,Not required
+E0201,S03,Not required
+E0201,S04,Not required
+E0201,S05,Not required
+E0201,S06,Not required
+E0201,S07,Not required
+E0201,S08,Not required
+E0201,S09,Not required
+E0201,S10,Not required
+E0201,S11,Not required
+E0201,S12,Not required
+E0201,S13,Not required
+E0201,S14,Not required
+E0201,S15,Not required
+E0201,S16,Not required
+E0201,S17,Not required
+E0201,S18,Not required
+E0201,S19,Not required
+E0201,S20,Not required
+E0202,S01,Not required
+E0202,S04,Not required
+E0202,S07,Not required
+E0202,S10,Not required
+E0202,S13,Not required
+E0202,S16,Not required
+E0202,S19,Not required
+E0203,S01,Yes
+E0203,S02,Yes
+E0203,S03,No
+E0203,S04,Yes
+E0203,S05,Yes
+E0203,S06,No
+E0203,S07,Yes
+E0203,S08,No
+E0203,S09,Yes
+E0203,S10,Yes
+E0203,S11,Yes
+E0203,S12,Yes
+E0203,S13,Yes
+E0203,S14,No
+E0203,S15,No
+E0203,S16,Yes
+E0203,S17,Yes
+E0203,S18,No
+E0203,S19,Yes
+E0203,S20,Yes
+E0204,S01,Yes
+E0204,S02,Yes
+E0204,S03,Yes
+E0204,S04,Yes
+E0204,S05,No
+E0204,S06,Yes
+E0204,S07,Yes
+E0204,S08,Yes
+E0204,S09,Yes
+E0204,S10,Yes
+E0204,S11,Yes
+E0204,S12,Yes
+E0204,S13,Yes
+E0204,S14,No
+E0204,S15,Yes
+E0204,S16,Yes
+E0204,S17,Yes
+E0204,S18,No
+E0204,S19,Yes
+E0204,S20,Yes
+E0205,S01,No
+E0205,S02,Yes
+E0205,S03,No
+E0205,S04,Yes
+E0205,S05,Yes
+E0205,S06,No
+E0205,S07,Yes
+E0205,S08,No
+E0205,S09,Yes
+E0205,S10,Yes
+E0205,S11,Yes
+E0205,S12,Yes
+E0205,S13,Yes
+E0205,S14,Yes
+E0205,S15,No
+E0205,S16,Yes
+E0205,S17,Yes
+E0205,S18,No
+E0205,S19,No
+E0205,S20,No
+E0206,S01,Not required
+E0206,S02,Not required
+E0206,S03,Not required
+E0206,S04,Not required
+E0206,S05,Not required
+E0206,S06,Not required
+E0206,S07,Not required
+E0206,S08,Not required
+E0206,S09,Not required
+E0206,S10,Not required
+E0206,S11,Not required
+E0206,S12,Not required
+E0206,S13,Not required
+E0206,S14,Not required
+E0206,S15,Not required
+E0206,S16,Not required
+E0206,S17,Not required
+E0206,S18,Not required
+E0206,S19,Not required
+E0206,S20,Not required
+E0207,S01,Yes
+E0207,S02,Yes
+E0207,S03,Yes
+E0207,S04,Yes
+E0207,S05,No
+E0207,S06,Yes
+E0207,S07,No
+E0207,S08,Yes
+E0207,S09,Yes
+E0207,S10,No
+E0207,S11,Yes
+E0207,S12,Yes
+E0207,S13,No
+E0207,S14,Yes
+E0207,S15,Yes
+E0207,S16,Yes
+E0207,S17,Yes
+E0207,S18,No
+E0207,S19,Yes
+E0207,S20,Yes
+E0208,S01,Yes
+E0208,S02,Yes
+E0208,S03,No
+E0208,S04,Yes
+E0208,S05,No
+E0208,S06,Yes
+E0208,S07,No
+E0208,S08,Yes
+E0208,S09,No
+E0208,S10,Yes
+E0208,S11,No
+E0208,S12,No
+E0208,S13,Yes
+E0208,S14,Yes
+E0208,S15,Yes
+E0208,S16,Yes
+E0208,S17,Yes
+E0208,S18,Yes
+E0208,S19,Yes
+E0208,S20,Yes
+E0209,S01,Yes
+E0209,S02,Yes
+E0209,S03,Yes
+E0209,S04,No
+E0209,S05,Yes
+E0209,S06,No
+E0209,S07,Yes
+E0209,S08,No
+E0209,S09,No
+E0209,S10,Yes
+E0209,S11,Yes
+E0209,S12,No
+E0209,S13,No
+E0209,S14,Yes
+E0209,S15,Yes
+E0209,S16,Yes
+E0209,S17,Yes
+E0209,S18,No
+E0209,S19,Yes
+E0209,S20,Yes
+E0210,S02,Not required
+E0210,S05,Not required
+E0210,S08,Not required
+E0210,S11,Not required
+E0210,S14,Not required
+E0210,S17,Not required
+E0210,S20,Not required
+E0211,S01,Not required
+E0211,S04,Not required
+E0211,S07,Not required
+E0211,S10,Not required
+E0211,S13,Not required
+E0211,S16,Not required
+E0211,S19,Not required
+E0212,S01,No
+E0212,S02,Yes
+E0212,S03,No
+E0212,S04,Yes
+E0212,S05,Yes
+E0212,S06,No
+E0212,S07,Yes
+E0212,S08,Yes
+E0212,S09,No
+E0212,S10,No
+E0212,S11,Yes
+E0212,S12,Yes
+E0212,S13,Yes
+E0212,S14,Yes
+E0212,S15,No
+E0212,S16,Yes
+E0212,S17,Yes
+E0212,S18,No
+E0212,S19,No
+E0212,S20,No
+E0213,S02,Yes
+E0213,S05,Yes
+E0213,S08,Yes
+E0213,S11,Yes
+E0213,S14,Yes
+E0213,S17,Yes
+E0213,S20,Yes
+E0214,S01,Yes
+E0214,S02,Yes
+E0214,S03,No
+E0214,S04,Yes
+E0214,S05,No
+E0214,S06,Yes
+E0214,S07,Yes
+E0214,S08,Yes
+E0214,S09,No
+E0214,S10,Yes
+E0214,S11,No
+E0214,S12,No
+E0214,S13,Yes
+E0214,S14,No
+E0214,S15,Yes
+E0214,S16,Yes
+E0214,S17,Yes
+E0214,S18,No
+E0214,S19,Yes
+E0214,S20,Yes
+E0215,S03,No
+E0215,S06,Yes
+E0215,S09,No
+E0215,S12,No
+E0215,S15,No
+E0215,S18,Yes
+E0216,S01,Yes
+E0216,S02,Yes
+E0216,S03,Yes
+E0216,S04,No
+E0216,S05,No
+E0216,S06,Yes
+E0216,S07,Yes
+E0216,S08,Yes
+E0216,S09,No
+E0216,S10,Yes
+E0216,S11,Yes
+E0216,S12,No
+E0216,S13,Yes
+E0216,S14,Yes
+E0216,S15,No
+E0216,S16,Yes
+E0216,S17,No
+E0216,S18,Yes
+E0216,S19,Yes
+E0216,S20,No
+E0217,S02,No
+E0217,S05,Yes
+E0217,S08,Yes
+E0217,S11,Yes
+E0217,S14,Yes
+E0217,S17,Yes
+E0217,S20,Yes
+E0218,S01,Not required
+E0218,S02,Not required
+E0218,S03,Not required
+E0218,S04,Not required
+E0218,S05,Not required
+E0218,S06,Not required
+E0218,S07,Not required
+E0218,S08,Not required
+E0218,S09,Not required
+E0218,S10,Not required
+E0218,S11,Not required
+E0218,S12,Not required
+E0218,S13,Not required
+E0218,S14,Not required
+E0218,S15,Not required
+E0218,S16,Not required
+E0218,S17,Not required
+E0218,S18,Not required
+E0218,S19,Not required
+E0218,S20,Not required
+E0219,S02,Yes
+E0219,S05,Yes
+E0219,S08,Yes
+E0219,S11,No
+E0219,S14,Yes
+E0219,S17,No
+E0219,S20,No

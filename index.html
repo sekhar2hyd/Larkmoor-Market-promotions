@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#173a32" />
+    <meta name="description" content="Larkmoor promotion decisions" />
+    <title>Larkmoor | Promotion Engine</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span>L</span></div>
+          <div>
+            <strong>LARKMOOR</strong>
+            <small>Market</small>
+          </div>
+        </div>
+        <nav class="side-nav" aria-label="Primary navigation">
+          <button class="nav-item active" data-view="queue">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>
+            <span>Review queue</span>
+            <b id="queue-count">5</b>
+          </button>
+          <button class="nav-item" data-view="portfolio">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7" /></svg>
+            <span>Portfolio</span>
+          </button>
+          <button class="nav-item" data-view="decisions">
+            <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.3 8-8 9-4.7-1-8-4-8-9V7zM8 12l2.5 2.5L16 9" /></svg>
+            <span>Decision log</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="avatar">JK</div>
+          <div><strong>Jordan Kim</strong><small>Category Manager</small></div>
+          <button class="icon-btn" aria-label="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <button class="mobile-menu" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="breadcrumb"><span>Grocery</span><b>/</b><strong id="page-title">Review queue</strong></div>
+          <div class="top-actions">
+            <button class="icon-btn" aria-label="Notifications">
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              <i></i>
+            </button>
+            <button class="add-btn" id="new-analysis"><span>+</span> New analysis</button>
+          </div>
+        </header>
+
+        <section class="content">
+          <div id="queue-view" class="view active">
+            <div class="page-heading">
+              <div>
+                <p class="eyebrow">WEEK OF JUN 16–22</p>
+                <h1>Promotion decisions</h1>
+              </div>
+              <div class="last-updated"><span></span> Agent updated 8 min ago</div>
+            </div>
+
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <div class="kpi-label">Baseline incremental GM</div>
+                <div class="kpi-value">$248,000</div>
+                <div class="kpi-foot"><span class="down">↓ 2.1%</span><small>vs. prior period</small></div>
+              </article>
+              <article class="kpi-card target">
+                <div class="kpi-label">10% growth target</div>
+                <div class="kpi-value">$272,800</div>
+                <div class="kpi-foot"><span class="pill">+$24.8k</span><small>needed</small></div>
+              </article>
+              <article class="kpi-card">
+                <div class="kpi-label">Agent forecast</div>
+                <div class="kpi-value" id="forecast-value">$268,420</div>
+                <div class="kpi-foot"><span class="warning" id="forecast-gap">98.4% of target</span></div>
+              </article>
+            </div>
+
+            <div class="section-bar">
+              <div>
+                <h2>Awaiting your decision</h2>
+                <span id="decision-subtitle">5 recommendations · 8 categories represented</span>
+              </div>
+              <div class="filters">
+                <button class="filter-btn" id="filter-btn">
+                  <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                  <span>All categories</span>
+                  <b>⌄</b>
+                </button>
+                <div class="filter-menu" id="filter-menu"></div>
+              </div>
+            </div>
+
+            <div class="recommendation-list" id="recommendation-list"></div>
+          </div>
+
+          <div id="portfolio-view" class="view">
+            <div class="page-heading"><div><p class="eyebrow">ACTIVE PROMOTIONS</p><h1>Portfolio</h1></div></div>
+            <div class="portfolio-grid" id="portfolio-grid"></div>
+          </div>
+
+          <div id="decisions-view" class="view">
+            <div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Decision log</h1></div></div>
+            <div class="decision-log" id="decision-log"></div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Mobile navigation">
+        <button class="active" data-view="queue"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Review</span></button>
+        <button data-view="portfolio"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span>Portfolio</span></button>
+        <button data-view="decisions"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.3 8-8 9-4.7-1-8-4-8-9V7zM8 12l2.5 2.5L16 9"/></svg><span>Log</span></button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="decision-modal" hidden>
+      <section class="decision-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <div><p class="eyebrow" id="modal-eyebrow">PROMOTION DECISION</p><h2 id="modal-title">Approve promotion?</h2></div>
+          <button class="icon-btn" id="modal-close" aria-label="Close">×</button>
+        </div>
+        <div class="modal-promo" id="modal-promo"></div>
+        <label class="reason-label" for="decision-reason">Reason <span id="reason-required"></span></label>
+        <textarea id="decision-reason" rows="3" placeholder="Add a short reason for your decision..."></textarea>
+        <div class="reason-chips" id="reason-chips">
+          <button>Strong incremental lift</button>
+          <button>Inventory ready</button>
+          <button>Clear risk</button>
+          <button>Need more data</button>
+        </div>
+        <div class="modal-actions">
+          <button class="reject-btn" id="reject-btn">Reject</button>
+          <button class="approve-btn" id="approve-btn">Approve promotion</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Larkmoor Promotion Engine",
+  "short_name": "Larkmoor",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#edf0ec",
+  "theme_color": "#173a32",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
