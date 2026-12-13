@@ -27,3 +27,12 @@ To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then i
 ## Deploy
 
 Import the repository in Vercel and deploy it as a static project. No environment variables or build step are required.
+
+## Supabase environment
+
+For the Supabase Next.js helpers, set these values in `.env.local`:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` is also supported as a fallback for projects that use a legacy anonymous key.
