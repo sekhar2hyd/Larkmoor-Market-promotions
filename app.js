@@ -1,3 +1,20 @@
+const SUPABASE_URL = "https://apimayjzkpufnutxaofi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_JuIxr2wHqxMZkXvF_yBfQA_x1KVnBhc";
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+async function loadDecisions() {
+  if (!db) return;
+  const { data, error } = await db.from("promotion_decisions")
+    .select("*").order("created_at", { ascending: false });
+  if (error) return console.error(error);
+  decisions = data.map(r => ({
+    id: r.event_id, status: r.decision, reason: r.reason, category: r.category,
+    time: new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+    person: r.person, agentDecision: r.agent_decision, incrementalGM: r.incremental_gm, region: r.region
+  }));
+  localStorage.setItem("larkmoor-decisions", JSON.stringify(decisions));
+}
+
 let promotions = [];
 let decisions = JSON.parse(localStorage.getItem("larkmoor-decisions") || "[]");
 let activeCategory = "All categories";
@@ -194,6 +211,13 @@ function saveDecision(status) {
     region: activeRegion
   });
   localStorage.setItem("larkmoor-decisions", JSON.stringify(decisions));
+  if (db) {
+  db.from("promotion_decisions").insert({
+    event_id: selectedPromo.event_id, decision: status, reason,
+    person: "Jordan Kim", agent_decision: view.decision, agent_reason: view.reason,
+    incremental_gm: view.incremental_gm, category: selectedPromo.category, region: activeRegion
+  }).then(({ error }) => { if (error) showToast("Not saved to Supabase: " + error.message); });
+}
   closeDecision();
   renderQueue();
   renderLog();
@@ -275,6 +299,7 @@ fetch("data/recommendations.json")
     renderQueue();
     renderPortfolio();
     renderLog();
+    loadDecisions().then(() => { renderQueue(); renderLog(); });
   })
   .catch(error => {
     document.getElementById("recommendation-list").innerHTML =
