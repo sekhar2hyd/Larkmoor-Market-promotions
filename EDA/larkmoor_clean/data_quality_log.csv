@@ -1,0 +1,19 @@
+step,table,issue,rows_affected,action
+3.1,all,dates parsed; invalid dates / non-Monday weeks,0,Converted types and trimmed text. Nothing to fix.
+3.2,sales_weekly,exact duplicate rows,22,Dropped the copies (kept one of each).
+3.2,sales_weekly,"remaining duplicates on (week, store, sku)",0,None left; the table key is now unique.
+3.3,sales_weekly,store-week-sku rows missing from the extract,66,Not imputed. Recorded in data_gaps.csv; affected baselines use the weeks that exist.
+3.4,sales_weekly,sales dated after 2026-12-13,1320,Flagged is_future and excluded from EDA. Saved separately as sales_future_holdout.csv.
+3.5,sales_weekly,"negative units (returns or adjustments, net_sales = 0)",30,Kept units_raw; set units to 0 and flagged flag_negative_units.
+3.5,sales_weekly,zero-unit rows,61,Kept. Plausible no-sale weeks.
+3.6,sales_weekly,rows priced above regular price,0,None found.
+3.6,sales_weekly,non-promo rows not at regular price (±1%),0,Kept; reviewed in EDA.
+3.7,sales_weekly,non-promo spikes with |robust z| > 5,22,Flagged flag_outlier and excluded from baseline calculations.
+3.8,vendor_claims,amount differs from units_claimed × funding_per_unit,2832,Differences are small (within ±3.6%) and centred on zero. Kept amount; added expected_amount and amount_diff.
+3.8,vendor_claims,claims with no matching sales row,6,Flagged flag_no_sales_record (these are the missing S14 weeks).
+3.8,vendor_claims,units claimed more than 10% above units sold,896,Flagged flag_over_claim_10pct for audit.
+3.8,vendor_claims,claim rate differs from the promotion's funding rate,0,None found.
+3.9,promo_execution,eligible store-events with no execution record,0,None found.
+3.9,promo_execution,execution status contradicts display_required,0,None found.
+3.9,vendor_claims,claims paid although the display was not executed,0,None found.
+3.10,all,referential-integrity and event-window violations,0,None found.

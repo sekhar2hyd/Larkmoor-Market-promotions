@@ -1,0 +1,23 @@
+sku,category,subcategory,brand,description,regular_price,unit_cost
+SN01,Snacks,Chips,Brand A,Kettle chips 8 oz,4.49,2.45
+SN02,Snacks,Chips,Brand B,Ridged chips 9 oz,4.29,2.4
+SN03,Snacks,Chips,Larkmoor,Kettle chips 8 oz,3.29,1.55
+SN04,Snacks,Dips,Brand A,Medium salsa 16 oz,3.99,1.9
+SN05,Snacks,Dips,Larkmoor,Medium salsa 16 oz,2.79,1.2
+BV01,Beverages,Soda,Brand A,Cola 12 pack,7.99,4.6
+BV02,Beverages,Soda,Brand B,Lemon lime 12 pack,7.79,4.55
+BV03,Beverages,Soda,Larkmoor,Cola 12 pack,5.49,2.9
+PP01,Paper,Paper towels,Brand A,Paper towels 6 roll,11.99,7.4
+PP02,Paper,Paper towels,Brand B,Paper towels 6 roll,10.99,6.9
+PP03,Paper,Paper towels,Larkmoor,Paper towels 6 roll,8.49,4.7
+PP04,Paper,Bath tissue,Brand A,Bath tissue 12 roll,13.49,8.2
+PP05,Paper,Bath tissue,Larkmoor,Bath tissue 12 roll,9.99,5.6
+LD01,Laundry,Detergent,Brand A,Liquid detergent 92 oz,14.99,9.1
+LD02,Laundry,Detergent,Brand B,Liquid detergent 92 oz,13.99,8.6
+LD03,Laundry,Detergent,Larkmoor,Liquid detergent 92 oz,9.99,5.4
+DY01,Dairy,Yogurt,Brand A,Greek yogurt 32 oz,5.99,3.3
+DY02,Dairy,Yogurt,Brand B,Greek yogurt 32 oz,5.79,3.25
+DY03,Dairy,Yogurt,Larkmoor,Greek yogurt 32 oz,4.29,2.1
+FZ01,Frozen,Pizza,Brand A,Rising crust pizza,7.49,4.1
+FZ02,Frozen,Pizza,Brand B,Thin crust pizza,6.99,3.9
+FZ03,Frozen,Pizza,Larkmoor,Rising crust pizza,5.29,2.6
