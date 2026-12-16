@@ -126,6 +126,7 @@ function updateForecast(queue) {
   const gap = document.getElementById("forecast-gap");
   gap.textContent = `${pct.toFixed(1)}% of 10% target`;
   gap.className = pct >= 100 ? "pill" : "warning";
+  document.getElementById("target-needed").textContent = `+${formatMoney(target - baselineGM)}`;
 }
 
 function renderPortfolio() {
