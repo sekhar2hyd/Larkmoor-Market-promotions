@@ -127,6 +127,13 @@ function updateForecast(queue) {
   gap.textContent = `${pct.toFixed(1)}% of 10% target`;
   gap.className = pct >= 100 ? "pill" : "warning";
   document.getElementById("target-needed").textContent = `+${formatMoney(target - baselineGM)}`;
+  if (queue.length) {
+    const start = new Date(queue[0].start_week + "T00:00:00");
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    const fmt = date => date.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+    document.getElementById("week-label").textContent = `WEEK OF ${fmt(start)}–${fmt(end)}`;
+  }
 }
 
 function renderPortfolio() {
