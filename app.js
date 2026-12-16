@@ -169,12 +169,16 @@ function renderLog() {
 function openDecision(promo, action) {
   selectedPromo = promo;
   const view = viewOf(promo);
+  const targetGM = view.baseline_gm * 1.10;
+  const forecastGM = view.baseline_gm + view.incremental_gm;
+  const targetGap = forecastGM - targetGM;
   document.getElementById("modal-title").textContent = action === "approve" ? "Approve promotion?" : "Reject promotion?";
   document.getElementById("modal-eyebrow").textContent = `${promo.category} · ${promo.event_id}`;
   document.getElementById("modal-promo").innerHTML =
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
      Baseline GM: ${formatMoney(view.baseline_gm)} · Risk-adjusted incremental GM: ${formatMoney(view.incremental_gm)}<br>
+     vs 10% target: ${formatMoney(targetGM)} required · ${formatMoney(forecastGM)} with promotion (${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`})<br>
      Promised funding: ${formatMoney(view.promised_funding || 0)} · ${view.display_probability
        ? `Display probability: ${view.display_probability}%`
        : `Display executed: ${promo.execution_rate}%`}<br>
