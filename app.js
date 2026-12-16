@@ -178,7 +178,7 @@ function openDecision(promo, action) {
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
      Baseline GM: ${formatMoney(view.baseline_gm)} · Risk-adjusted incremental GM: ${formatMoney(view.incremental_gm)}<br>
-     vs 10% target: ${formatMoney(targetGM)} required · ${formatMoney(forecastGM)} with promotion (${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`})<br>
+     Target GM (baseline + 10%): ${formatMoney(targetGM)} · With promotion: ${formatMoney(forecastGM)} · <span class="${targetGap >= 0 ? "pill" : "warning"}">${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`}</span><br>
      Promised funding: ${formatMoney(view.promised_funding || 0)} · ${view.display_probability
        ? `Display probability: ${view.display_probability}%`
        : `Display executed: ${promo.execution_rate}%`}<br>
