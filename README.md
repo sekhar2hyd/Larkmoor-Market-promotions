@@ -24,6 +24,11 @@ This recalculates event-level baseline gross margin, incremental gross margin, d
 
 To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then import each matching CSV as a table. Add a row policy or server API as required by the deployment.
 
+## Colab analysis notebooks
+
+- [Data cleaning and EDA](./EDA/Larkmoor_Data_Cleaning_EDA_commented.ipynb) profiles and cleans the supplied data, validates changes, and performs exploratory analysis.
+- [XGBoost modeling and performance evaluation](./Model/Larkmoor_XGBoost_Promo_Loss_Model_commented.ipynb) builds and evaluates the promotion-loss model.
+
 ## Deploy
 
 Import the repository in Vercel and deploy it as a static project. No environment variables or build step are required.
