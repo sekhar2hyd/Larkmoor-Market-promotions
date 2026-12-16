@@ -182,6 +182,7 @@ $recommendations = foreach ($promo in $promotions) {
   }
 
   $expectedFunding = ($regionMetrics.Values | Measure-Object -Property expected_funding -Sum).Sum
+  $promisedFunding = ($regionMetrics.Values | Measure-Object -Property promised_funding -Sum).Sum
 
   [pscustomobject]@{
     event_id = $promo.event_id
@@ -204,6 +205,7 @@ $recommendations = foreach ($promo in $promotions) {
     baseline_gm = [Math]::Round($baselineGM, 2)
     actual_gm = [Math]::Round($actualGM, 2)
     paid_vendor_funding = [Math]::Round($paidFunding, 2)
+    promised_funding = [Math]::Round($promisedFunding, 2)
     risk_adjusted_vendor_funding = [Math]::Round($expectedFunding, 2)
     incremental_gm = [Math]::Round($incrementalGM, 2)
     execution_rate = [Math]::Round($executionRate * 100, 1)
