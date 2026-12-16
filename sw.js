@@ -1,4 +1,4 @@
-const CACHE = "larkmoor-pwa-v3";
+const CACHE = "larkmoor-pwa-v4";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon.svg", "./data/recommendations.json"];
 
 self.addEventListener("install", event => {

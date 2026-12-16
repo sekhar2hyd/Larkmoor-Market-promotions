@@ -88,8 +88,8 @@ function renderQueue() {
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
         </div>
         <div class="confidence">
-          <div class="confidence-top"><span>Display probability</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
-          <div class="confidence-bar"><i style="width:${view.display_probability || p.confidence}%"></i></div>
+          <div class="confidence-top"><span>${view.display_probability ? "Display probability" : "Display executed"}</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
+          <div class="confidence-bar"><i style="width:${view.display_probability || p.execution_rate}%"></i></div>
           <div class="forecast">
             <strong>${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</strong>
             <span>risk-adjusted incremental GM · ${view.display_probability ? "funding adjusted" : `${p.execution_rate}% execution`}</span>
@@ -143,7 +143,7 @@ function renderPortfolio() {
         <div class="portfolio-stats">
           <div><span>Risk-adjusted GM</span><strong>${formatMoney(view.incremental_gm)}</strong></div>
           <div><span>Incremental units</span><strong>${view.incremental_units >= 0 ? "+" : ""}${view.incremental_units}</strong></div>
-          <div><span>Display chance</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
+          <div><span>${view.display_probability ? "Display probability" : "Display executed"}</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
         </div>
       </article>`;
     }).join("");
@@ -175,7 +175,9 @@ function openDecision(promo, action) {
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
      Baseline GM: ${formatMoney(view.baseline_gm)} · Risk-adjusted incremental GM: ${formatMoney(view.incremental_gm)}<br>
-     Promised funding: ${formatMoney(view.promised_funding || 0)} · Display chance: ${view.display_probability || promo.execution_rate}%<br>
+     Promised funding: ${formatMoney(view.promised_funding || 0)} · ${view.display_probability
+       ? `Display probability: ${view.display_probability}%`
+       : `Display executed: ${promo.execution_rate}%`}<br>
      Agent: ${view.decision} · ${view.display_probability ? "region-adjusted" : `${promo.confidence}% data confidence`}</p>
      <p><strong>${view.reason}</strong></p>`;
   document.getElementById("decision-reason").value = "";
