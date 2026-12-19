@@ -16,6 +16,7 @@ async function loadDecisions() {
 }
 
 let promotions = [];
+let forecasts = [];
 let decisions = JSON.parse(localStorage.getItem("larkmoor-decisions") || "[]");
 let activeCategory = "All categories";
 let activeRegion = "All regions";
@@ -157,6 +158,26 @@ function renderPortfolio() {
     }).join("");
 }
 
+function renderForecast() {
+  const grid = document.getElementById("forecast-grid");
+  grid.innerHTML = forecasts
+    .map(forecast => {
+      const promo = promotions.find(p => p.event_id === forecast.event_id);
+      return `
+      <article class="portfolio-card">
+        <span class="category">${promo?.category || "Promotion"} · ${forecast.flag}</span>
+        <h3>${promo?.name || forecast.event_id}</h3>
+        <div class="portfolio-stats">
+          <div><span>Baseline GM</span><strong>${formatMoney(forecast.baseline_gm)}</strong></div>
+          <div><span>Predicted units</span><strong>${forecast.predicted_units.toLocaleString()}</strong></div>
+          <div><span>Predicted sales</span><strong>${formatMoney(forecast.predicted_sales)}</strong></div>
+          <div><span>Forecast incremental GM</span><strong>${formatMoney(forecast.forecast_incremental_gm)}</strong></div>
+          <div><span>10% target</span><strong>${forecast.percent_of_10pct_target}%</strong></div>
+        </div>
+      </article>`;
+    }).join("");
+}
+
 function renderLog() {
   const log = document.getElementById("decision-log");
   if (!decisions.length) {
@@ -250,8 +271,9 @@ function switchView(view) {
   document.getElementById(`${view}-view`).classList.add("active");
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   document.getElementById("page-title").textContent =
-    view === "queue" ? "Review queue" : view === "portfolio" ? "Portfolio" : "Decision log";
+    view === "queue" ? "Review queue" : view === "portfolio" ? "Portfolio" : view === "forecast" ? "Forecast" : "Decision log";
   if (view === "portfolio") renderPortfolio();
+  if (view === "forecast") renderForecast();
   if (view === "decisions") renderLog();
 }
 
@@ -312,11 +334,26 @@ fetch("data/recommendations.json")
     });
     renderQueue();
     renderPortfolio();
+    renderForecast();
     renderLog();
     loadDecisions().then(() => { renderQueue(); renderLog(); });
   })
   .catch(error => {
     document.getElementById("recommendation-list").innerHTML =
+      `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
+  });
+
+fetch("data/forecasts.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Forecast data unavailable");
+    return response.json();
+  })
+  .then(data => {
+    forecasts = data;
+    renderForecast();
+  })
+  .catch(error => {
+    document.getElementById("forecast-grid").innerHTML =
       `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
   });
 

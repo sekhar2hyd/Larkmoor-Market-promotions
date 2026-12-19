@@ -24,6 +24,19 @@ This recalculates event-level baseline gross margin, incremental gross margin, d
 
 To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then import each matching CSV as a table. Add a row policy or server API as required by the deployment.
 
+## Forecast model
+
+`scripts/forecast.py` trains an XGBoost regressor on `EDA/larkmoor_clean/promo_store_week_lift.csv`, joined with `promotions.csv`, `products.csv`, and `stores.csv`. It predicts the lift ratio (`promo units ÷ baseline units`) using discount, mechanic, display requirement, vendor funding, category, region, weeks, baseline units, and month.
+
+The builder uses the promo-loss notebook's time-ordered cross-validation and randomized XGBoost tuning setup, then writes one forecast per upcoming event to `data/forecasts.json`.
+
+```bash
+python -m pip install -r pipeline/requirements.txt
+python scripts/forecast.py
+```
+
+The workflow uploads the generated rows to the `promo_forecasts` table using GitHub Actions secrets named `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Use a Supabase secret key or service-role key with database write access; never expose it in frontend code.
+
 ## Colab analysis notebooks
 
 - [Data cleaning and EDA](./EDA/Larkmoor_Data_Cleaning_EDA_commented.ipynb) profiles and cleans the supplied data, validates changes, and performs exploratory analysis.
