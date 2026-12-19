@@ -1,0 +1,38 @@
+[
+  {
+    "event_id": "E0216",
+    "predicted_units": 1506,
+    "predicted_sales": 12032.94,
+    "baseline_gm": 4281.85,
+    "forecast_incremental_gm": 1481.16,
+    "percent_of_10pct_target": 122.4,
+    "flag": "ON TRACK"
+  },
+  {
+    "event_id": "E0217",
+    "predicted_units": 318,
+    "predicted_sales": 1345.78,
+    "baseline_gm": 325.83,
+    "forecast_incremental_gm": 193.15,
+    "percent_of_10pct_target": 144.8,
+    "flag": "ON TRACK"
+  },
+  {
+    "event_id": "E0218",
+    "predicted_units": 1127,
+    "predicted_sales": 7883.34,
+    "baseline_gm": 2122.31,
+    "forecast_incremental_gm": 503.45,
+    "percent_of_10pct_target": 112.5,
+    "flag": "ON TRACK"
+  },
+  {
+    "event_id": "E0219",
+    "predicted_units": 458,
+    "predicted_sales": 3431.56,
+    "baseline_gm": 870.87,
+    "forecast_incremental_gm": -4.11,
+    "percent_of_10pct_target": 90.5,
+    "flag": "LOSS"
+  }
+]
