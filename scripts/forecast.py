@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -322,6 +324,34 @@ def build_forecasts(model, upcoming, feature_rows):
     return sorted(forecasts, key=lambda item: item["event_id"])
 
 
+def write_to_supabase(forecasts):
+    supabase_url = os.environ.get("SUPABASE_URL")
+    supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get(
+        "SUPABASE_SERVICE_ROLE_KEY"
+    )
+
+    if not supabase_url and not supabase_key:
+        print("Skipping Supabase upload: SUPABASE_URL and key are not set")
+        return
+    if not supabase_url or not supabase_key:
+        raise RuntimeError(
+            "Both SUPABASE_URL and SUPABASE_SECRET_KEY "
+            "(or SUPABASE_SERVICE_ROLE_KEY) are required"
+        )
+
+    from supabase import create_client
+
+    updated_at = datetime.now(timezone.utc).isoformat()
+    rows = [{**forecast, "updated_at": updated_at} for forecast in forecasts]
+    response = (
+        create_client(supabase_url, supabase_key)
+        .table("promo_forecasts")
+        .upsert(rows, on_conflict="event_id")
+        .execute()
+    )
+    print(f"Upserted {len(response.data)} forecasts to promo_forecasts")
+
+
 def main():
     training = prepare_training_data()
     model = train_model(training)
@@ -348,6 +378,7 @@ def main():
         json.dumps(forecasts, indent=2) + "\n", encoding="utf-8"
     )
     print(f"Wrote {len(forecasts)} forecasts to {OUTPUT_DATA}")
+    write_to_supabase(forecasts)
 
 
 if __name__ == "__main__":

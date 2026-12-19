@@ -35,6 +35,8 @@ python -m pip install -r pipeline/requirements.txt
 python scripts/forecast.py
 ```
 
+The workflow uploads the generated rows to the `promo_forecasts` table using GitHub Actions secrets named `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Use a Supabase secret key or service-role key with database write access; never expose it in frontend code.
+
 ## Colab analysis notebooks
 
 - [Data cleaning and EDA](./EDA/Larkmoor_Data_Cleaning_EDA_commented.ipynb) profiles and cleans the supplied data, validates changes, and performs exploratory analysis.

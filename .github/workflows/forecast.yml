@@ -16,8 +16,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas xgboost scikit-learn
+      - run: pip install -r pipeline/requirements.txt
       - run: python scripts/forecast.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       - run: |
           git config user.name "forecast-bot"
           git config user.email "bot@users.noreply.github.com"

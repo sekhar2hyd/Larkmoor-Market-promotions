@@ -64,3 +64,16 @@ create table if not exists promotion_decisions (
   incremental_gm numeric,
   created_at timestamptz default now()
 );
+
+create table if not exists promo_forecasts (
+  event_id text primary key,
+  predicted_units numeric not null,
+  predicted_sales numeric not null,
+  baseline_gm numeric not null,
+  forecast_incremental_gm numeric not null,
+  percent_of_10pct_target numeric not null,
+  flag text not null check (flag in ('ON TRACK', 'AT RISK', 'LOSS')),
+  updated_at timestamptz not null default now()
+);
+
+alter table promo_forecasts enable row level security;
