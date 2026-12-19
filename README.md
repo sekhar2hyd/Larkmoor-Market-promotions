@@ -26,13 +26,13 @@ To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then i
 
 ## Forecast model
 
-`pipeline/build_forecasts.py` trains an XGBoost regressor on `EDA/larkmoor_clean/promo_store_week_lift.csv`, joined with `promotions.csv`, `products.csv`, and `stores.csv`. It predicts the lift ratio (`promo units ÷ baseline units`) using discount, mechanic, display requirement, vendor funding, category, region, weeks, baseline units, and month.
+`scripts/forecast.py` trains an XGBoost regressor on `EDA/larkmoor_clean/promo_store_week_lift.csv`, joined with `promotions.csv`, `products.csv`, and `stores.csv`. It predicts the lift ratio (`promo units ÷ baseline units`) using discount, mechanic, display requirement, vendor funding, category, region, weeks, baseline units, and month.
 
 The builder uses the promo-loss notebook's time-ordered cross-validation and randomized XGBoost tuning setup, then writes one forecast per upcoming event to `data/forecasts.json`.
 
 ```bash
 python -m pip install -r pipeline/requirements.txt
-python pipeline/build_forecasts.py
+python scripts/forecast.py
 ```
 
 ## Colab analysis notebooks
