@@ -29,6 +29,10 @@
             <svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7" /></svg>
             <span>Portfolio</span>
           </button>
+          <button class="nav-item" data-view="forecast">
+            <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
+            <span>Forecast</span>
+          </button>
           <button class="nav-item" data-view="decisions">
             <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.3 8-8 9-4.7-1-8-4-8-9V7zM8 12l2.5 2.5L16 9" /></svg>
             <span>Decision log</span>
@@ -112,6 +116,11 @@
             <div class="page-heading"><div><p class="eyebrow">ACTIVE PROMOTIONS</p><h1>Portfolio</h1></div></div>
             <div class="portfolio-grid" id="portfolio-grid"></div>
           </div>
+
+          <section id="forecast-view" class="view">
+            <div class="page-heading"><div><p class="eyebrow">UPCOMING EVENTS</p><h1>Forecast</h1></div></div>
+            <div class="portfolio-grid" id="forecast-grid"></div>
+          </section>
 
           <div id="decisions-view" class="view">
             <div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Decision log</h1></div></div>
