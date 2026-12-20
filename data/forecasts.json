@@ -1,47 +1,47 @@
 [
   {
     "event_id": "E0216",
-    "predicted_units": 1812.8,
-    "predicted_sales": 14484.1,
+    "predicted_units": 1947.5,
+    "predicted_sales": 15560.92,
     "baseline_gm": 4281.85,
-    "forecast_incremental_gm": 2657.12,
-    "percent_of_10pct_target": 147.3,
+    "forecast_incremental_gm": 3166.41,
+    "percent_of_10pct_target": 158.1,
     "flag": "ON TRACK"
   },
   {
     "event_id": "E0217",
-    "predicted_units": 249.9,
-    "predicted_sales": 1057.5,
+    "predicted_units": 240.1,
+    "predicted_sales": 1015.92,
     "baseline_gm": 325.83,
-    "forecast_incremental_gm": 81.98,
-    "percent_of_10pct_target": 113.8,
+    "forecast_incremental_gm": 65.95,
+    "percent_of_10pct_target": 109.3,
     "flag": "ON TRACK"
   },
   {
     "event_id": "E0218",
-    "predicted_units": 1091.4,
-    "predicted_sales": 7634.28,
+    "predicted_units": 1020.2,
+    "predicted_sales": 7136.38,
     "baseline_gm": 2122.31,
-    "forecast_incremental_gm": 479.78,
-    "percent_of_10pct_target": 111.5,
+    "forecast_incremental_gm": 284.7,
+    "percent_of_10pct_target": 103.1,
     "flag": "ON TRACK"
   },
   {
     "event_id": "E0219",
-    "predicted_units": 407.8,
-    "predicted_sales": 3055.41,
+    "predicted_units": 399.7,
+    "predicted_sales": 2994.64,
     "baseline_gm": 870.87,
-    "forecast_incremental_gm": -99.11,
-    "percent_of_10pct_target": 80.6,
+    "forecast_incremental_gm": -114.46,
+    "percent_of_10pct_target": 79.0,
     "flag": "LOSS"
   },
   {
     "event_id": "E0220",
-    "predicted_units": 407.8,
-    "predicted_sales": 3055.41,
+    "predicted_units": 399.7,
+    "predicted_sales": 2994.64,
     "baseline_gm": 870.87,
-    "forecast_incremental_gm": -99.11,
-    "percent_of_10pct_target": 80.6,
+    "forecast_incremental_gm": -114.46,
+    "percent_of_10pct_target": 79.0,
     "flag": "LOSS"
   }
 ]
