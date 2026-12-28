@@ -159,7 +159,12 @@ alter table promo_recommendations enable row level security;
 
 grant select on table public.promo_recommendations to anon, authenticated;
 grant select on table public.promo_forecasts to anon, authenticated;
+grant usage on schema public to service_role;
 
+grant select, insert, update, delete
+  on table public.promo_recommendations,
+           public.promo_forecasts
+  to service_role;
 do $$
 begin
   if not exists (
