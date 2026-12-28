@@ -5,14 +5,16 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from sqlalchemy import MetaData, Table, create_engine, inspect
+from sqlalchemy import MetaData, Table, create_engine, inspect, text
 from sqlalchemy.dialects.postgresql import insert
-
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT_DIR / "seed"
 CLEANED_SALES_PATH = (
     ROOT_DIR / "EDA" / "larkmoor_clean" / "sales_weekly_clean.csv"
+)
+LIFT_PATH = (
+    ROOT_DIR / "EDA" / "larkmoor_clean" / "promo_store_week_lift.csv"
 )
 DEPENDENCY_ORDER = ("products", "stores", "promotions")
 BATCH_SIZE = 1_000
@@ -96,6 +98,20 @@ def main() -> None:
     try:
         for csv_path in csv_paths:
             _load_csv(csv_path, engine)
+        pd.read_csv(LIFT_PATH).to_sql(
+            "promo_store_week_lift",
+            engine,
+            schema="public",
+            if_exists="replace",
+            index=False,
+        )
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "alter table public.promo_store_week_lift "
+                    "enable row level security"
+                )
+            )
     finally:
         engine.dispose()
 

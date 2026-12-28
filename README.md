@@ -33,7 +33,9 @@ python scripts/load_to_supabase.py
 The loader reads `seed/*.csv`, writes in batches of 1,000 rows, and loads
 `products`, `stores`, and `promotions` before the remaining tables. It loads
 `EDA/larkmoor_clean/sales_weekly_clean.csv` into `sales_weekly` so the database
-contains the cleaned columns used by the model. It uses PostgreSQL upserts for
+contains the cleaned columns used by the model, and replaces
+`promo_store_week_lift` with
+`EDA/larkmoor_clean/promo_store_week_lift.csv`. It uses PostgreSQL upserts for
 tables with primary keys and appends tables without one.
 
 ## Forecast model
