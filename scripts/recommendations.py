@@ -157,6 +157,11 @@ def _as_bool(value):
     return str(value).strip().lower() == "true"
 
 
+def _exec_rate(rows):
+    needed = [r for r in rows if r["display_needed"]]
+    return _sum(r["executed"] for r in needed) / len(needed) if needed else 1.0
+
+
 def build_recommendations(
     products,
     stores,
@@ -164,10 +169,12 @@ def build_recommendations(
     sales,
     execution,
     claims,
+    forecasts,
 ):
     """Return recommendations in the same shape as the original build."""
     products_by_sku = products.set_index("sku").to_dict("index")
     store_rows = stores.to_dict("records")
+    forecast_by_event = forecasts.set_index("event_id").to_dict("index")
 
     sales = sales.copy()
     sales["week_start"] = pd.to_datetime(sales["week_start"])
@@ -201,6 +208,20 @@ def build_recommendations(
             funding_by_event[event_id] = (
                 funding_by_event.get(event_id, 0.0)
                 + float(row["amount"])
+            )
+
+    region_by_store = {
+        str(s["store_id"]): str(s["region"]) for s in store_rows
+    }
+    paid_by_event_region = {}
+    for row in claims.to_dict("records"):
+        if row["status"] == "Paid":
+            key = (
+                str(row["event_id"]),
+                region_by_store.get(str(row["store_id"])),
+            )
+            paid_by_event_region[key] = (
+                paid_by_event_region.get(key, 0.0) + float(row["amount"])
             )
 
     fallback_by_sku = {}
@@ -293,9 +314,29 @@ def build_recommendations(
                         ).get("display_executed")
                         == "Yes"
                     ),
+                    "display_needed": (
+                        execution_by_event_store.get((event_id, store_id), {})
+                        .get("display_executed")
+                        != "Not required"
+                    ),
                     "baseline_sample": bool(baseline_rows),
                 }
             )
+
+        is_pending = not any(s["actual_rows"] for s in store_totals)
+        if is_pending and event_id in forecast_by_event:
+            f = forecast_by_event[event_id]
+            total_base = (
+                _sum(s["baseline_units"] for s in store_totals) or 1.0
+            )
+            for s in store_totals:
+                share = s["baseline_units"] / total_base
+                s["actual_rows"] = [
+                    {
+                        "units": f["predicted_units"] * share,
+                        "net_sales": f["predicted_sales"] * share,
+                    }
+                ]
 
         regular_price = float(product["regular_price"])
         unit_cost = float(product["unit_cost"])
@@ -346,25 +387,30 @@ def build_recommendations(
                 region_actual_units
                 * float(promo["vendor_funding_per_unit"])
             )
-            display_probability = DISPLAY_PROBABILITY[region]
-            expected_funding = (
-                promised_funding * display_probability
+            display_required = _as_bool(promo["display_required"])
+            display_probability = (
+                DISPLAY_PROBABILITY[region] if display_required else 1.0
             )
+            if is_pending:
+                expected_funding = (
+                    promised_funding * display_probability
+                )
+            else:
+                expected_funding = paid_by_event_region.get(
+                    (event_id, region),
+                    0.0,
+                )
             region_incremental_gm = (
                 region_actual_gm
                 + expected_funding
                 - region_baseline_gm
             )
-            region_execution_rate = (
-                _sum(row["executed"] for row in region_totals)
-                / len(region_totals)
-                if region_totals
-                else 0.0
-            )
+            region_execution_rate = _exec_rate(region_totals)
+            region_target = 0.10 * region_baseline_gm
             region_decision = (
                 "APPROVE"
-                if region_incremental_gm >= 0
-                and display_probability >= 0.70
+                if region_incremental_gm >= region_target
+                and region_execution_rate >= 0.70
                 else "CHECK"
                 if region_incremental_gm > 0
                 else "REJECT"
@@ -420,12 +466,7 @@ def build_recommendations(
             metric["expected_funding"]
             for metric in region_metrics.values()
         )
-        execution_rate = (
-            _sum(row["executed"] for row in store_totals)
-            / len(store_totals)
-            if store_totals
-            else 0.0
-        )
+        execution_rate = _exec_rate(store_totals)
         baseline_coverage = (
             _sum(row["baseline_sample"] for row in store_totals)
             / len(store_totals)
@@ -444,16 +485,17 @@ def build_recommendations(
                 )
             ),
         )
+        target_gm = 0.10 * baseline_gm
         decision = (
             "APPROVE"
-            if incremental_gm >= 0 and execution_rate >= 0.70
+            if incremental_gm >= target_gm and execution_rate >= 0.70
             else "CHECK"
             if incremental_gm > 0
             else "REJECT"
         )
         reason = (
-            "Risk-adjusted incremental gross margin is positive and "
-            "display execution exceeds 70%. "
+            "Incremental GM meets the 10% target and display execution "
+            "is at least 70%. "
             if decision == "APPROVE"
             else "Risk-adjusted profitability is positive, but display "
             "execution coverage is below 70%. "
@@ -462,6 +504,8 @@ def build_recommendations(
             "after regional display probability and baseline comparisons."
         )
         reason = reason.rstrip()
+        if is_pending:
+            reason = "Forecast-based (no sales yet): " + reason
 
         recommendations.append(
             {
@@ -548,6 +592,11 @@ def read_database_snapshot():
                         "select * from promotions",
                         connection,
                     ),
+                    "forecasts": pd.read_sql(
+                        "select event_id, predicted_units, predicted_sales "
+                        "from promo_forecasts",
+                        engine,
+                    ),
                     "sales": pd.read_sql(
                         "select * from sales_weekly",
                         connection,
@@ -611,6 +660,7 @@ def main():
         snapshot["sales"],
         snapshot["execution"],
         snapshot["claims"],
+        snapshot["forecasts"],
     )
     write_to_supabase(recommendations)
 
