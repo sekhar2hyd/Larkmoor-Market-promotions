@@ -123,7 +123,7 @@ function updateForecast(queue) {
   document.querySelector(".kpi-grid .kpi-card:first-child .kpi-value").textContent = formatMoney(baselineGM);
   document.querySelector(".kpi-grid .kpi-card.target .kpi-value").textContent = formatMoney(target);
   document.getElementById("forecast-value").textContent = formatMoney(forecast);
-  const pct = baselineGM ? forecast / target * 100 : 0;
+  const pct = baselineGM ? approveGM / (target - baselineGM) * 100 : 0;
   const gap = document.getElementById("forecast-gap");
   gap.textContent = `${pct.toFixed(1)}% of 10% target`;
   gap.className = pct >= 100 ? "pill" : "warning";

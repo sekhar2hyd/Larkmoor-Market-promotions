@@ -319,17 +319,22 @@ def build_forecasts(model, upcoming, feature_rows):
             region_units = float(
                 np.sum(region_rows["baseline_units"].to_numpy() * region_ratio)
             )
+            prob = (
+                DISPLAY_PROBABILITY[region]
+                if promo["display_required"]
+                else 1.0
+            )
             exp_funding += (
                 region_units
                 * float(promo["vendor_funding_per_unit"])
-                * DISPLAY_PROBABILITY[region]
+                * prob
             )
 
         incr_gm = promo_gm + exp_funding - baseline_gm
-        target_gap = incr_gm - 0.10 * baseline_gm
-        target_gm = baseline_gm * 1.10
+        target_gm = 0.10 * baseline_gm
+        target_gap = incr_gm - target_gm
         percent_of_target = (
-            ((baseline_gm + incr_gm) / target_gm * 100)
+            (incr_gm / target_gm * 100)
             if target_gm
             else 0
         )
