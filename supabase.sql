@@ -53,6 +53,14 @@ create table if not exists sales_weekly (
   primary key (week_start, store_id, sku)
 );
 
+alter table sales_weekly add column if not exists is_future boolean;
+alter table sales_weekly add column if not exists units_raw numeric;
+alter table sales_weekly add column if not exists flag_negative_units boolean;
+alter table sales_weekly add column if not exists unit_price numeric;
+alter table sales_weekly add column if not exists price_ratio numeric;
+alter table sales_weekly add column if not exists robust_z numeric;
+alter table sales_weekly add column if not exists flag_outlier boolean;
+
 create table if not exists promotion_decisions (
   id bigint generated always as identity primary key,
   event_id text not null,

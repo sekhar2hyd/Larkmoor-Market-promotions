@@ -24,6 +24,26 @@ This recalculates event-level baseline gross margin, incremental gross margin, d
 
 To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then import each matching CSV as a table. Add a row policy or server API as required by the deployment.
 
+To load the CSV extracts programmatically, set `DATABASE_URL` to the project's
+**Session pooler** connection string, replacing `[YOUR-DATABASE-PASSWORD]`:
+
+```text
+postgresql://postgres.apimayjzkpufnutxaofi:[YOUR-DATABASE-PASSWORD]@aws-1-us-west-2.pooler.supabase.com:5432/postgres
+```
+
+Then run:
+
+```bash
+python -m pip install -r pipeline/requirements.txt
+python scripts/load_to_supabase.py
+```
+
+The loader reads `data/*.csv`, writes in batches of 1,000 rows, and loads
+`products`, `stores`, and `promotions` before the remaining tables. It loads
+`EDA/larkmoor_clean/sales_weekly_clean.csv` into `sales_weekly` so the database
+contains the cleaned columns used by the model. It uses PostgreSQL upserts for
+tables with primary keys and appends tables without one.
+
 ## Forecast model
 
 `scripts/forecast.py` trains an XGBoost regressor on `EDA/larkmoor_clean/promo_store_week_lift.csv`, joined with `promotions.csv`, `products.csv`, and `stores.csv`. It predicts the lift ratio (`promo units ÷ baseline units`) using discount, mechanic, display requirement, vendor funding, category, region, weeks, baseline units, and month.
