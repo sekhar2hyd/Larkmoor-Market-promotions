@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -8,20 +7,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import loguniform, randint, uniform
+from sqlalchemy import create_engine
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from xgboost import XGBRegressor
 
-
 ROOT = Path(__file__).resolve().parents[1]
-LIFT_DATA = ROOT / "EDA" / "larkmoor_clean" / "promo_store_week_lift.csv"
-PROMOTIONS_DATA = ROOT / "data" / "promotions.csv"
-PRODUCTS_DATA = ROOT / "data" / "products.csv"
-STORES_DATA = ROOT / "data" / "stores.csv"
-SALES_DATA = ROOT / "data" / "sales_weekly.csv"
-OUTPUT_DATA = ROOT / "data" / "forecasts.json"
 
 CATEGORICAL_FEATURES = ["mechanic", "category", "region"]
 NUMERIC_FEATURES = [
@@ -35,6 +28,50 @@ NUMERIC_FEATURES = [
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
 DISPLAY_PROBABILITY = {"North": 0.77, "Central": 0.77, "South": 0.47}
 RANDOM_SEED = 42
+
+
+def database_engine():
+    database_url = os.environ["DATABASE_URL"]
+    database_url = database_url.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1,
+    )
+    return create_engine(database_url, pool_pre_ping=True)
+
+
+def read_database_snapshot():
+    engine = database_engine()
+    try:
+        connection = engine.connect().execution_options(
+            isolation_level="REPEATABLE READ"
+        )
+        with connection:
+            with connection.begin():
+                return {
+                    "lift": pd.read_sql(
+                        "select * from promo_store_week_lift",
+                        connection,
+                    ),
+                    "promotions": pd.read_sql(
+                        "select * from promotions",
+                        connection,
+                    ),
+                    "products": pd.read_sql(
+                        "select * from products",
+                        connection,
+                    ),
+                    "stores": pd.read_sql(
+                        "select * from stores",
+                        connection,
+                    ),
+                    "sales": pd.read_sql(
+                        "select * from sales_weekly",
+                        connection,
+                    ),
+                }
+    finally:
+        engine.dispose()
 
 
 def to_bool(values):
@@ -68,12 +105,7 @@ def time_folds(data, n_folds=4, min_train_frac=0.4):
     return folds
 
 
-def prepare_training_data():
-    lift = pd.read_csv(LIFT_DATA)
-    promotions = pd.read_csv(PROMOTIONS_DATA)
-    products = pd.read_csv(PRODUCTS_DATA)
-    stores = pd.read_csv(STORES_DATA)
-
+def prepare_training_data(lift, promotions, products, stores):
     promo_columns = [
         "event_id",
         "mechanic",
@@ -353,13 +385,19 @@ def write_to_supabase(forecasts):
 
 
 def main():
-    training = prepare_training_data()
+    snapshot = read_database_snapshot()
+    training = prepare_training_data(
+        snapshot["lift"],
+        snapshot["promotions"],
+        snapshot["products"],
+        snapshot["stores"],
+    )
     model = train_model(training)
 
-    promotions = pd.read_csv(PROMOTIONS_DATA)
-    products = pd.read_csv(PRODUCTS_DATA)
-    stores = pd.read_csv(STORES_DATA)
-    sales = pd.read_csv(SALES_DATA)
+    promotions = snapshot["promotions"]
+    products = snapshot["products"]
+    stores = snapshot["stores"]
+    sales = snapshot["sales"].copy()
     sales["event_id"] = sales["event_id"].fillna("")
     sales["week_start"] = pd.to_datetime(sales["week_start"])
 
@@ -374,10 +412,6 @@ def main():
     )
 
     forecasts = build_forecasts(model, upcoming, feature_rows)
-    OUTPUT_DATA.write_text(
-        json.dumps(forecasts, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"Wrote {len(forecasts)} forecasts to {OUTPUT_DATA}")
     write_to_supabase(forecasts)
 
 

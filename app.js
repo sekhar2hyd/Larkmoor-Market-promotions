@@ -296,66 +296,70 @@ document.getElementById("reason-chips").addEventListener("click", event => {
   if (event.target.tagName === "BUTTON") document.getElementById("decision-reason").value = event.target.textContent;
 });
 
-fetch("data/recommendations.json")
-  .then(response => {
-    if (!response.ok) throw new Error("Recommendation data unavailable");
-    return response.json();
-  })
-  .then(data => {
-    promotions = data;
-    const latest = latestQueue();
-    const categories = ["All categories", ...new Set(latest.map(p => p.category))];
-    document.getElementById("filter-menu").innerHTML =
-      categories.map(c => `<button data-category="${c}">${c}</button>`).join("");
-    document.getElementById("filter-btn").addEventListener("click", () =>
-      document.getElementById("filter-menu").classList.toggle("open")
-    );
-    document.getElementById("filter-menu").addEventListener("click", event => {
-      if (event.target.dataset.category) {
-        activeCategory = event.target.dataset.category;
-        document.querySelector("#filter-btn span").textContent = activeCategory;
-        document.getElementById("filter-menu").classList.remove("open");
-        renderQueue();
-      }
-    });
-    const regions = ["All regions", "North", "Central", "South"];
-    document.getElementById("region-filter-menu").innerHTML =
-      regions.map(region => `<button data-region="${region}">${region}</button>`).join("");
-    document.getElementById("region-filter-btn").addEventListener("click", () =>
-      document.getElementById("region-filter-menu").classList.toggle("open")
-    );
-    document.getElementById("region-filter-menu").addEventListener("click", event => {
-      if (event.target.dataset.region) {
-        activeRegion = event.target.dataset.region;
-        document.querySelector("#region-filter-btn span").textContent = activeRegion;
-        document.getElementById("region-filter-menu").classList.remove("open");
-        renderQueue();
-      }
-    });
-    renderQueue();
-    renderPortfolio();
-    renderForecast();
-    renderLog();
-    loadDecisions().then(() => { renderQueue(); renderLog(); });
-  })
-  .catch(error => {
-    document.getElementById("recommendation-list").innerHTML =
-      `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
-  });
+async function loadRecommendations() {
+  if (!db) throw new Error("Supabase unavailable");
+  const { data: recs, error } = await db
+    .from("promo_recommendations")
+    .select("*");
+  if (error) throw error;
 
-fetch("data/forecasts.json")
-  .then(response => {
-    if (!response.ok) throw new Error("Forecast data unavailable");
-    return response.json();
-  })
-  .then(data => {
-    forecasts = data;
-    renderForecast();
-  })
-  .catch(error => {
-    document.getElementById("forecast-grid").innerHTML =
-      `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
+  promotions = recs;
+  const latest = latestQueue();
+  const categories = ["All categories", ...new Set(latest.map(p => p.category))];
+  document.getElementById("filter-menu").innerHTML =
+    categories.map(c => `<button data-category="${c}">${c}</button>`).join("");
+  document.getElementById("filter-btn").addEventListener("click", () =>
+    document.getElementById("filter-menu").classList.toggle("open")
+  );
+  document.getElementById("filter-menu").addEventListener("click", event => {
+    if (event.target.dataset.category) {
+      activeCategory = event.target.dataset.category;
+      document.querySelector("#filter-btn span").textContent = activeCategory;
+      document.getElementById("filter-menu").classList.remove("open");
+      renderQueue();
+    }
   });
+  const regions = ["All regions", "North", "Central", "South"];
+  document.getElementById("region-filter-menu").innerHTML =
+    regions.map(region => `<button data-region="${region}">${region}</button>`).join("");
+  document.getElementById("region-filter-btn").addEventListener("click", () =>
+    document.getElementById("region-filter-menu").classList.toggle("open")
+  );
+  document.getElementById("region-filter-menu").addEventListener("click", event => {
+    if (event.target.dataset.region) {
+      activeRegion = event.target.dataset.region;
+      document.querySelector("#region-filter-btn span").textContent = activeRegion;
+      document.getElementById("region-filter-menu").classList.remove("open");
+      renderQueue();
+    }
+  });
+  renderQueue();
+  renderPortfolio();
+  renderForecast();
+  renderLog();
+  loadDecisions().then(() => { renderQueue(); renderLog(); });
+}
+
+loadRecommendations().catch(error => {
+  document.getElementById("recommendation-list").innerHTML =
+    `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
+});
+
+async function loadForecasts() {
+  if (!db) throw new Error("Supabase unavailable");
+  const { data: fcst, error } = await db
+    .from("promo_forecasts")
+    .select("*");
+  if (error) throw error;
+
+  forecasts = fcst;
+  renderForecast();
+}
+
+loadForecasts().catch(error => {
+  document.getElementById("forecast-grid").innerHTML =
+    `<div class="empty-log">${error.message}. Start the app from a local server or deploy it to Vercel.</div>`;
+});
 
 document.getElementById("new-analysis").addEventListener("click", () => {
   showToast("Profitability analysis refreshed from the supplied extract");

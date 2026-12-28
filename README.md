@@ -12,30 +12,69 @@ python -m http.server 4173
 
 Then open `http://localhost:4173`.
 
-## Supplied data
+## One-time Supabase setup
 
-The repository includes the six supplied CSV extracts in `data/`. Run:
+The six supplied CSV extracts live in `seed/` as initial-load data. Run
+`supabase.sql` in the Supabase SQL editor, then set `DATABASE_URL` to the
+project's **Session pooler** connection string, replacing
+`[YOUR-DATABASE-PASSWORD]`:
 
-```bash
-powershell -ExecutionPolicy Bypass -File scripts/build-data.ps1
+```text
+postgresql://postgres.apimayjzkpufnutxaofi:[YOUR-DATABASE-PASSWORD]@aws-1-us-west-2.pooler.supabase.com:5432/postgres
 ```
 
-This recalculates event-level baseline gross margin, incremental gross margin, display execution, and approve/check/reject recommendations.
-
-To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then import each matching CSV as a table. Add a row policy or server API as required by the deployment.
-
-## Forecast model
-
-`scripts/forecast.py` trains an XGBoost regressor on `EDA/larkmoor_clean/promo_store_week_lift.csv`, joined with `promotions.csv`, `products.csv`, and `stores.csv`. It predicts the lift ratio (`promo units ÷ baseline units`) using discount, mechanic, display requirement, vendor funding, category, region, weeks, baseline units, and month.
-
-The builder uses the promo-loss notebook's time-ordered cross-validation and randomized XGBoost tuning setup, then writes one forecast per upcoming event to `data/forecasts.json`.
+Then run:
 
 ```bash
 python -m pip install -r pipeline/requirements.txt
+python scripts/load_to_supabase.py
+```
+
+The loader reads `seed/*.csv`, writes in batches of 1,000 rows, and loads
+`products`, `stores`, and `promotions` before the remaining tables. It loads
+`EDA/larkmoor_clean/sales_weekly_clean.csv` into `sales_weekly` so the database
+contains the cleaned columns used by the model. It uses PostgreSQL upserts for
+tables with primary keys and appends tables without one.
+
+## Forecast model
+
+`scripts/forecast.py` reads `promo_store_week_lift`, `promotions`, `products`,
+`stores`, and `sales_weekly` through the Postgres `DATABASE_URL`. It trains an
+XGBoost regressor on the lift table and predicts the lift ratio (`promo units ÷
+baseline units`) using discount, mechanic, display requirement, vendor funding,
+category, region, weeks, baseline units, and month.
+
+The recommendations builder reads the source tables through `DATABASE_URL`,
+computes the promotion decisions, and upserts them to
+`promo_recommendations`. The forecast builder uses the promo-loss notebook's
+time-ordered cross-validation and randomized XGBoost tuning setup, then
+upserts one forecast per upcoming event to `promo_forecasts`.
+
+```bash
+python -m pip install -r pipeline/requirements.txt
+python scripts/recommendations.py
 python scripts/forecast.py
 ```
 
-The workflow uploads the generated rows to the `promo_forecasts` table using GitHub Actions secrets named `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Use a Supabase secret key or service-role key with database write access; never expose it in frontend code.
+The workflow runs the recommendations and forecast scripts in order. Add these
+repository secrets:
+
+- `DATABASE_URL`: the Session pooler connection string.
+- `SUPABASE_URL`: the project URL.
+- `SUPABASE_SECRET_KEY`: a Supabase secret key or service-role key with database
+  write access.
+
+Never expose the secret key in frontend code.
+
+## Data flow
+
+1. `seed/*.csv` and the cleaned sales extract are loaded into Supabase once by
+   `scripts/load_to_supabase.py`.
+2. The nightly recommendations and forecast scripts read the same Supabase source
+   tables through `DATABASE_URL`.
+3. The scripts upsert `promo_recommendations` and `promo_forecasts`.
+4. The PWA reads both tables directly from Supabase, so online users receive the
+   latest data without JSON files.
 
 ## Colab analysis notebooks
 

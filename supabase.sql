@@ -53,6 +53,14 @@ create table if not exists sales_weekly (
   primary key (week_start, store_id, sku)
 );
 
+alter table sales_weekly add column if not exists is_future boolean;
+alter table sales_weekly add column if not exists units_raw numeric;
+alter table sales_weekly add column if not exists flag_negative_units boolean;
+alter table sales_weekly add column if not exists unit_price numeric;
+alter table sales_weekly add column if not exists price_ratio numeric;
+alter table sales_weekly add column if not exists robust_z numeric;
+alter table sales_weekly add column if not exists flag_outlier boolean;
+
 create table if not exists promotion_decisions (
   id bigint generated always as identity primary key,
   event_id text not null,
@@ -77,3 +85,97 @@ create table if not exists promo_forecasts (
 );
 
 alter table promo_forecasts enable row level security;
+
+create table if not exists promo_recommendations (
+  event_id text primary key references promotions(event_id),
+  sku text references products(sku),
+  name text,
+  category text,
+  subcategory text,
+  brand text,
+  start_week date,
+  weeks integer,
+  mechanic text,
+  discount_pct numeric,
+  region_scope text,
+  display_required boolean,
+  regular_price numeric,
+  unit_cost numeric,
+  baseline_units numeric,
+  actual_units numeric,
+  incremental_units numeric,
+  baseline_gm numeric,
+  actual_gm numeric,
+  paid_vendor_funding numeric,
+  promised_funding numeric,
+  risk_adjusted_vendor_funding numeric,
+  incremental_gm numeric,
+  execution_rate numeric,
+  baseline_coverage numeric,
+  confidence integer,
+  decision text,
+  reason text,
+  region_metrics jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table promo_recommendations add column if not exists subcategory text;
+alter table promo_recommendations add column if not exists brand text;
+alter table promo_recommendations add column if not exists display_required boolean;
+alter table promo_recommendations add column if not exists regular_price numeric;
+alter table promo_recommendations add column if not exists unit_cost numeric;
+alter table promo_recommendations add column if not exists baseline_units numeric;
+alter table promo_recommendations add column if not exists actual_units numeric;
+alter table promo_recommendations add column if not exists incremental_units numeric;
+alter table promo_recommendations add column if not exists actual_gm numeric;
+alter table promo_recommendations add column if not exists paid_vendor_funding numeric;
+alter table promo_recommendations add column if not exists promised_funding numeric;
+alter table promo_recommendations add column if not exists risk_adjusted_vendor_funding numeric;
+alter table promo_recommendations add column if not exists baseline_coverage numeric;
+
+alter table promo_recommendations enable row level security;
+
+grant select on table public.promo_recommendations to anon, authenticated;
+grant select on table public.promo_forecasts to anon, authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'promo_recommendations'
+      and policyname = 'public read'
+  ) then
+    create policy "public read"
+      on public.promo_recommendations
+      for select
+      to anon, authenticated
+      using (true);
+  else
+    alter policy "public read"
+      on public.promo_recommendations
+      to anon, authenticated
+      using (true);
+  end if;
+
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'promo_forecasts'
+      and policyname = 'public read'
+  ) then
+    create policy "public read"
+      on public.promo_forecasts
+      for select
+      to anon, authenticated
+      using (true);
+  else
+    alter policy "public read"
+      on public.promo_forecasts
+      to anon, authenticated
+      using (true);
+  end if;
+end
+$$;
