@@ -52,7 +52,9 @@ XGBoost regressor on the lift table and predicts the lift ratio (`promo units ÷
 baseline units`) using discount, mechanic, display requirement, vendor funding,
 category, region, weeks, baseline units, and month.
 
-The builder uses the promo-loss notebook's time-ordered cross-validation and randomized XGBoost tuning setup, then writes one forecast per upcoming event to `data/forecasts.json`.
+The builder uses the promo-loss notebook's time-ordered cross-validation and
+randomized XGBoost tuning setup, then upserts one forecast per upcoming event
+to the Supabase `promo_forecasts` table.
 
 ```bash
 python -m pip install -r pipeline/requirements.txt

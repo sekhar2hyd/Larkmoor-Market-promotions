@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +16,6 @@ from xgboost import XGBRegressor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_DATA = ROOT / "data" / "forecasts.json"
 
 CATEGORICAL_FEATURES = ["mechanic", "category", "region"]
 NUMERIC_FEATURES = [
@@ -37,7 +35,7 @@ def database_engine():
     database_url = os.environ["DATABASE_URL"]
     database_url = database_url.replace(
         "postgresql://",
-        "postgresql+pg8000://",
+        "postgresql+psycopg://",
         1,
     )
     return create_engine(database_url, pool_pre_ping=True)
@@ -388,10 +386,6 @@ def main():
     )
 
     forecasts = build_forecasts(model, upcoming, feature_rows)
-    OUTPUT_DATA.write_text(
-        json.dumps(forecasts, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"Wrote {len(forecasts)} forecasts to {OUTPUT_DATA}")
     write_to_supabase(forecasts)
 
 
