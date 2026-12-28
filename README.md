@@ -54,7 +54,9 @@ category, region, weeks, baseline units, and month.
 
 The builder uses the promo-loss notebook's time-ordered cross-validation and
 randomized XGBoost tuning setup, then upserts one forecast per upcoming event
-to the Supabase `promo_forecasts` table.
+to the Supabase `promo_forecasts` table. In the same run, it computes promotion
+recommendations from the same database snapshot and upserts them to
+`promo_recommendations`.
 
 ```bash
 python -m pip install -r pipeline/requirements.txt

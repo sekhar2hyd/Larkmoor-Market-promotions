@@ -14,6 +14,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from xgboost import XGBRegressor
 
+from recommendations import build_recommendations
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,6 +41,48 @@ def database_engine():
         1,
     )
     return create_engine(database_url, pool_pre_ping=True)
+
+
+def read_database_snapshot():
+    engine = database_engine()
+    try:
+        connection = engine.connect().execution_options(
+            isolation_level="REPEATABLE READ"
+        )
+        with connection:
+            with connection.begin():
+                return {
+                    "lift": pd.read_sql(
+                        "select * from promo_store_week_lift",
+                        connection,
+                    ),
+                    "promotions": pd.read_sql(
+                        "select * from promotions",
+                        connection,
+                    ),
+                    "products": pd.read_sql(
+                        "select * from products",
+                        connection,
+                    ),
+                    "stores": pd.read_sql(
+                        "select * from stores",
+                        connection,
+                    ),
+                    "sales": pd.read_sql(
+                        "select * from sales_weekly",
+                        connection,
+                    ),
+                    "execution": pd.read_sql(
+                        "select * from promo_execution",
+                        connection,
+                    ),
+                    "claims": pd.read_sql(
+                        "select * from vendor_claims",
+                        connection,
+                    ),
+                }
+    finally:
+        engine.dispose()
 
 
 def to_bool(values):
@@ -72,16 +116,7 @@ def time_folds(data, n_folds=4, min_train_frac=0.4):
     return folds
 
 
-def prepare_training_data():
-    engine = database_engine()
-    try:
-        lift = pd.read_sql("select * from promo_store_week_lift", engine)
-        promotions = pd.read_sql("select * from promotions", engine)
-        products = pd.read_sql("select * from products", engine)
-        stores = pd.read_sql("select * from stores", engine)
-    finally:
-        engine.dispose()
-
+def prepare_training_data(lift, promotions, products, stores):
     promo_columns = [
         "event_id",
         "mechanic",
@@ -360,18 +395,57 @@ def write_to_supabase(forecasts):
     print(f"Upserted {len(response.data)} forecasts to promo_forecasts")
 
 
+def write_recommendations_to_supabase(recommendations):
+    supabase_url = os.environ.get("SUPABASE_URL")
+    supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get(
+        "SUPABASE_SERVICE_ROLE_KEY"
+    )
+
+    if not supabase_url and not supabase_key:
+        print(
+            "Skipping recommendations upload: "
+            "SUPABASE_URL and key are not set"
+        )
+        return
+    if not supabase_url or not supabase_key:
+        raise RuntimeError(
+            "Both SUPABASE_URL and SUPABASE_SECRET_KEY "
+            "(or SUPABASE_SERVICE_ROLE_KEY) are required"
+        )
+
+    from supabase import create_client
+
+    updated_at = datetime.now(timezone.utc).isoformat()
+    rows = [
+        {**recommendation, "updated_at": updated_at}
+        for recommendation in recommendations
+    ]
+    response = (
+        create_client(supabase_url, supabase_key)
+        .table("promo_recommendations")
+        .upsert(rows, on_conflict="event_id")
+        .execute()
+    )
+    print(
+        f"Upserted {len(response.data)} recommendations "
+        "to promo_recommendations"
+    )
+
+
 def main():
-    training = prepare_training_data()
+    snapshot = read_database_snapshot()
+    training = prepare_training_data(
+        snapshot["lift"],
+        snapshot["promotions"],
+        snapshot["products"],
+        snapshot["stores"],
+    )
     model = train_model(training)
 
-    engine = database_engine()
-    try:
-        promotions = pd.read_sql("select * from promotions", engine)
-        products = pd.read_sql("select * from products", engine)
-        stores = pd.read_sql("select * from stores", engine)
-        sales = pd.read_sql("select * from sales_weekly", engine)
-    finally:
-        engine.dispose()
+    promotions = snapshot["promotions"]
+    products = snapshot["products"]
+    stores = snapshot["stores"]
+    sales = snapshot["sales"].copy()
     sales["event_id"] = sales["event_id"].fillna("")
     sales["week_start"] = pd.to_datetime(sales["week_start"])
 
@@ -386,7 +460,16 @@ def main():
     )
 
     forecasts = build_forecasts(model, upcoming, feature_rows)
+    recommendations = build_recommendations(
+        products,
+        stores,
+        promotions,
+        snapshot["sales"],
+        snapshot["execution"],
+        snapshot["claims"],
+    )
     write_to_supabase(forecasts)
+    write_recommendations_to_supabase(recommendations)
 
 
 if __name__ == "__main__":
