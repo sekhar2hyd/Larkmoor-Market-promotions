@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT_DIR / "data"
+SEED_DIR = ROOT_DIR / "seed"
 CLEANED_SALES_PATH = (
     ROOT_DIR / "EDA" / "larkmoor_clean" / "sales_weekly_clean.csv"
 )
@@ -83,13 +83,13 @@ def main() -> None:
     if not database_url:
         raise RuntimeError("DATABASE_URL is required")
 
-    csv_paths = _csv_paths_in_load_order(DATA_DIR)
+    csv_paths = _csv_paths_in_load_order(SEED_DIR)
     if not csv_paths:
-        raise RuntimeError(f"No CSV files found in {DATA_DIR}")
+        raise RuntimeError(f"No CSV files found in {SEED_DIR}")
 
     database_url = database_url.replace(
         "postgresql://",
-        "postgresql+pg8000://",
+        "postgresql+psycopg://",
         1,
     )
     engine = create_engine(database_url, pool_pre_ping=True)

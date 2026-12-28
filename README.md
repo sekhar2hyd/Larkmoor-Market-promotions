@@ -12,20 +12,12 @@ python -m http.server 4173
 
 Then open `http://localhost:4173`.
 
-## Supplied data
+## One-time Supabase setup
 
-The repository includes the six supplied CSV extracts in `data/`. Run:
-
-```bash
-powershell -ExecutionPolicy Bypass -File scripts/build-data.ps1
-```
-
-This recalculates event-level baseline gross margin, incremental gross margin, display execution, and approve/check/reject recommendations.
-
-To load the extracts into Supabase, run `supabase.sql` in the SQL editor, then import each matching CSV as a table. Add a row policy or server API as required by the deployment.
-
-To load the CSV extracts programmatically, set `DATABASE_URL` to the project's
-**Session pooler** connection string, replacing `[YOUR-DATABASE-PASSWORD]`:
+The six supplied CSV extracts live in `seed/` as initial-load data. Run
+`supabase.sql` in the Supabase SQL editor, then set `DATABASE_URL` to the
+project's **Session pooler** connection string, replacing
+`[YOUR-DATABASE-PASSWORD]`:
 
 ```text
 postgresql://postgres.apimayjzkpufnutxaofi:[YOUR-DATABASE-PASSWORD]@aws-1-us-west-2.pooler.supabase.com:5432/postgres
@@ -38,7 +30,7 @@ python -m pip install -r pipeline/requirements.txt
 python scripts/load_to_supabase.py
 ```
 
-The loader reads `data/*.csv`, writes in batches of 1,000 rows, and loads
+The loader reads `seed/*.csv`, writes in batches of 1,000 rows, and loads
 `products`, `stores`, and `promotions` before the remaining tables. It loads
 `EDA/larkmoor_clean/sales_weekly_clean.csv` into `sales_weekly` so the database
 contains the cleaned columns used by the model. It uses PostgreSQL upserts for
@@ -64,11 +56,25 @@ python scripts/recommendations.py
 python scripts/forecast.py
 ```
 
-The workflow runs the recommendations and forecast scripts in order. Both
-scripts read model data using the `DATABASE_URL` repository secret and upload
-results using `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Use a Supabase secret
-key or service-role key with database write access; never expose it in frontend
-code.
+The workflow runs the recommendations and forecast scripts in order. Add these
+repository secrets:
+
+- `DATABASE_URL`: the Session pooler connection string.
+- `SUPABASE_URL`: the project URL.
+- `SUPABASE_SECRET_KEY`: a Supabase secret key or service-role key with database
+  write access.
+
+Never expose the secret key in frontend code.
+
+## Data flow
+
+1. `seed/*.csv` and the cleaned sales extract are loaded into Supabase once by
+   `scripts/load_to_supabase.py`.
+2. The nightly recommendations and forecast scripts read the same Supabase source
+   tables through `DATABASE_URL`.
+3. The scripts upsert `promo_recommendations` and `promo_forecasts`.
+4. The PWA reads both tables directly from Supabase, so online users receive the
+   latest data without JSON files.
 
 ## Colab analysis notebooks
 

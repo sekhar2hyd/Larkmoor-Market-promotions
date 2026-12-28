@@ -165,7 +165,7 @@ def build_recommendations(
     execution,
     claims,
 ):
-    """Return recommendations in the same shape as build-data.ps1."""
+    """Return recommendations in the same shape as the original build."""
     products_by_sku = products.set_index("sku").to_dict("index")
     store_rows = stores.to_dict("records")
 
