@@ -52,21 +52,23 @@ XGBoost regressor on the lift table and predicts the lift ratio (`promo units ÷
 baseline units`) using discount, mechanic, display requirement, vendor funding,
 category, region, weeks, baseline units, and month.
 
-The builder uses the promo-loss notebook's time-ordered cross-validation and
-randomized XGBoost tuning setup, then upserts one forecast per upcoming event
-to the Supabase `promo_forecasts` table. In the same run, it computes promotion
-recommendations from the same database snapshot and upserts them to
-`promo_recommendations`.
+The recommendations builder reads the source tables through `DATABASE_URL`,
+computes the promotion decisions, and upserts them to
+`promo_recommendations`. The forecast builder uses the promo-loss notebook's
+time-ordered cross-validation and randomized XGBoost tuning setup, then
+upserts one forecast per upcoming event to `promo_forecasts`.
 
 ```bash
 python -m pip install -r pipeline/requirements.txt
+python scripts/recommendations.py
 python scripts/forecast.py
 ```
 
-The workflow reads the model data using the `DATABASE_URL` secret and uploads
-the generated rows to the `promo_forecasts` table using `SUPABASE_URL` and
-`SUPABASE_SECRET_KEY`. Use a Supabase secret key or service-role key with
-database write access; never expose it in frontend code.
+The workflow runs the recommendations and forecast scripts in order. Both
+scripts read model data using the `DATABASE_URL` repository secret and upload
+results using `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Use a Supabase secret
+key or service-role key with database write access; never expose it in frontend
+code.
 
 ## Colab analysis notebooks
 

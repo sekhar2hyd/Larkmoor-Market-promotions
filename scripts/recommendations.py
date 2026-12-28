@@ -1,6 +1,10 @@
 """Build promotion recommendations from a pandas snapshot."""
 
+import os
+from datetime import datetime, timezone
+
 import pandas as pd
+from sqlalchemy import create_engine
 
 
 REGIONS = ("North", "Central", "South")
@@ -511,3 +515,105 @@ def build_recommendations(
         )
 
     return recommendations
+
+
+def database_engine():
+    database_url = os.environ["DATABASE_URL"]
+    database_url = database_url.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1,
+    )
+    return create_engine(database_url, pool_pre_ping=True)
+
+
+def read_database_snapshot():
+    engine = database_engine()
+    try:
+        connection = engine.connect().execution_options(
+            isolation_level="REPEATABLE READ"
+        )
+        with connection:
+            with connection.begin():
+                return {
+                    "products": pd.read_sql(
+                        "select * from products",
+                        connection,
+                    ),
+                    "stores": pd.read_sql(
+                        "select * from stores",
+                        connection,
+                    ),
+                    "promotions": pd.read_sql(
+                        "select * from promotions",
+                        connection,
+                    ),
+                    "sales": pd.read_sql(
+                        "select * from sales_weekly",
+                        connection,
+                    ),
+                    "execution": pd.read_sql(
+                        "select * from promo_execution",
+                        connection,
+                    ),
+                    "claims": pd.read_sql(
+                        "select * from vendor_claims",
+                        connection,
+                    ),
+                }
+    finally:
+        engine.dispose()
+
+
+def write_to_supabase(recommendations):
+    supabase_url = os.environ.get("SUPABASE_URL")
+    supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get(
+        "SUPABASE_SERVICE_ROLE_KEY"
+    )
+
+    if not supabase_url and not supabase_key:
+        print(
+            "Skipping recommendations upload: "
+            "SUPABASE_URL and key are not set"
+        )
+        return
+    if not supabase_url or not supabase_key:
+        raise RuntimeError(
+            "Both SUPABASE_URL and SUPABASE_SECRET_KEY "
+            "(or SUPABASE_SERVICE_ROLE_KEY) are required"
+        )
+
+    from supabase import create_client
+
+    updated_at = datetime.now(timezone.utc).isoformat()
+    rows = [
+        {**recommendation, "updated_at": updated_at}
+        for recommendation in recommendations
+    ]
+    response = (
+        create_client(supabase_url, supabase_key)
+        .table("promo_recommendations")
+        .upsert(rows, on_conflict="event_id")
+        .execute()
+    )
+    print(
+        f"Upserted {len(response.data)} recommendations "
+        "to promo_recommendations"
+    )
+
+
+def main():
+    snapshot = read_database_snapshot()
+    recommendations = build_recommendations(
+        snapshot["products"],
+        snapshot["stores"],
+        snapshot["promotions"],
+        snapshot["sales"],
+        snapshot["execution"],
+        snapshot["claims"],
+    )
+    write_to_supabase(recommendations)
+
+
+if __name__ == "__main__":
+    main()

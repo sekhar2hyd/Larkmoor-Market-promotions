@@ -14,9 +14,6 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from xgboost import XGBRegressor
 
-from recommendations import build_recommendations
-
-
 ROOT = Path(__file__).resolve().parents[1]
 
 CATEGORICAL_FEATURES = ["mechanic", "category", "region"]
@@ -70,14 +67,6 @@ def read_database_snapshot():
                     ),
                     "sales": pd.read_sql(
                         "select * from sales_weekly",
-                        connection,
-                    ),
-                    "execution": pd.read_sql(
-                        "select * from promo_execution",
-                        connection,
-                    ),
-                    "claims": pd.read_sql(
-                        "select * from vendor_claims",
                         connection,
                     ),
                 }
@@ -395,43 +384,6 @@ def write_to_supabase(forecasts):
     print(f"Upserted {len(response.data)} forecasts to promo_forecasts")
 
 
-def write_recommendations_to_supabase(recommendations):
-    supabase_url = os.environ.get("SUPABASE_URL")
-    supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get(
-        "SUPABASE_SERVICE_ROLE_KEY"
-    )
-
-    if not supabase_url and not supabase_key:
-        print(
-            "Skipping recommendations upload: "
-            "SUPABASE_URL and key are not set"
-        )
-        return
-    if not supabase_url or not supabase_key:
-        raise RuntimeError(
-            "Both SUPABASE_URL and SUPABASE_SECRET_KEY "
-            "(or SUPABASE_SERVICE_ROLE_KEY) are required"
-        )
-
-    from supabase import create_client
-
-    updated_at = datetime.now(timezone.utc).isoformat()
-    rows = [
-        {**recommendation, "updated_at": updated_at}
-        for recommendation in recommendations
-    ]
-    response = (
-        create_client(supabase_url, supabase_key)
-        .table("promo_recommendations")
-        .upsert(rows, on_conflict="event_id")
-        .execute()
-    )
-    print(
-        f"Upserted {len(response.data)} recommendations "
-        "to promo_recommendations"
-    )
-
-
 def main():
     snapshot = read_database_snapshot()
     training = prepare_training_data(
@@ -460,16 +412,7 @@ def main():
     )
 
     forecasts = build_forecasts(model, upcoming, feature_rows)
-    recommendations = build_recommendations(
-        products,
-        stores,
-        promotions,
-        snapshot["sales"],
-        snapshot["execution"],
-        snapshot["claims"],
-    )
     write_to_supabase(forecasts)
-    write_recommendations_to_supabase(recommendations)
 
 
 if __name__ == "__main__":
