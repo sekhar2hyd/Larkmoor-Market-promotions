@@ -8,11 +8,15 @@ create table if not exists products (
   unit_cost numeric
 );
 
+alter table products enable row level security;
+
 create table if not exists stores (
   store_id text primary key,
   store_name text,
   region text
 );
+
+alter table stores enable row level security;
 
 create table if not exists promotions (
   event_id text primary key,
@@ -26,12 +30,16 @@ create table if not exists promotions (
   vendor_funding_per_unit numeric
 );
 
+alter table promotions enable row level security;
+
 create table if not exists promo_execution (
   event_id text,
   store_id text,
   display_executed text,
   primary key (event_id, store_id)
 );
+
+alter table promo_execution enable row level security;
 
 create table if not exists vendor_claims (
   event_id text,
@@ -43,6 +51,8 @@ create table if not exists vendor_claims (
   status text
 );
 
+alter table vendor_claims enable row level security;
+
 create table if not exists sales_weekly (
   week_start date,
   store_id text,
@@ -52,6 +62,8 @@ create table if not exists sales_weekly (
   event_id text,
   primary key (week_start, store_id, sku)
 );
+
+alter table sales_weekly enable row level security;
 
 alter table sales_weekly add column if not exists is_future boolean;
 alter table sales_weekly add column if not exists units_raw numeric;
@@ -73,6 +85,8 @@ create table if not exists promotion_decisions (
   created_at timestamptz default now()
 );
 
+alter table promotion_decisions enable row level security;
+
 create table if not exists promo_forecasts (
   event_id text primary key,
   predicted_units numeric not null,
@@ -85,6 +99,14 @@ create table if not exists promo_forecasts (
 );
 
 alter table promo_forecasts enable row level security;
+
+do $$
+begin
+  if to_regclass('public.promo_store_week_lift') is not null then
+    alter table public.promo_store_week_lift enable row level security;
+  end if;
+end
+$$;
 
 create table if not exists promo_recommendations (
   event_id text primary key references promotions(event_id),

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from sqlalchemy import MetaData, Table, create_engine, inspect
+from sqlalchemy import MetaData, Table, create_engine, inspect, text
 from sqlalchemy.dialects.postgresql import insert
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -105,6 +105,13 @@ def main() -> None:
             if_exists="replace",
             index=False,
         )
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "alter table public.promo_store_week_lift "
+                    "enable row level security"
+                )
+            )
     finally:
         engine.dispose()
 
