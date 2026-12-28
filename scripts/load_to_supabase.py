@@ -58,7 +58,8 @@ def _load_csv(
     total_rows = 0
     csv_chunks = pd.read_csv(csv_path, chunksize=BATCH_SIZE)
     for chunk in csv_chunks:
-        rows = chunk.to_dict(orient="records")
+        normalized = chunk.astype(object).where(pd.notna(chunk), None)
+        rows = normalized.to_dict(orient="records")
         with engine.begin() as connection:
             statement = insert(table).values(rows)
             if primary_key:

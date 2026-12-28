@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import loguniform, randint, uniform
+from sqlalchemy import create_engine
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
@@ -16,11 +17,6 @@ from xgboost import XGBRegressor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFT_DATA = ROOT / "EDA" / "larkmoor_clean" / "promo_store_week_lift.csv"
-PROMOTIONS_DATA = ROOT / "data" / "promotions.csv"
-PRODUCTS_DATA = ROOT / "data" / "products.csv"
-STORES_DATA = ROOT / "data" / "stores.csv"
-SALES_DATA = ROOT / "data" / "sales_weekly.csv"
 OUTPUT_DATA = ROOT / "data" / "forecasts.json"
 
 CATEGORICAL_FEATURES = ["mechanic", "category", "region"]
@@ -35,6 +31,16 @@ NUMERIC_FEATURES = [
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
 DISPLAY_PROBABILITY = {"North": 0.77, "Central": 0.77, "South": 0.47}
 RANDOM_SEED = 42
+
+
+def database_engine():
+    database_url = os.environ["DATABASE_URL"]
+    database_url = database_url.replace(
+        "postgresql://",
+        "postgresql+pg8000://",
+        1,
+    )
+    return create_engine(database_url, pool_pre_ping=True)
 
 
 def to_bool(values):
@@ -69,10 +75,14 @@ def time_folds(data, n_folds=4, min_train_frac=0.4):
 
 
 def prepare_training_data():
-    lift = pd.read_csv(LIFT_DATA)
-    promotions = pd.read_csv(PROMOTIONS_DATA)
-    products = pd.read_csv(PRODUCTS_DATA)
-    stores = pd.read_csv(STORES_DATA)
+    engine = database_engine()
+    try:
+        lift = pd.read_sql("select * from promo_store_week_lift", engine)
+        promotions = pd.read_sql("select * from promotions", engine)
+        products = pd.read_sql("select * from products", engine)
+        stores = pd.read_sql("select * from stores", engine)
+    finally:
+        engine.dispose()
 
     promo_columns = [
         "event_id",
@@ -356,10 +366,14 @@ def main():
     training = prepare_training_data()
     model = train_model(training)
 
-    promotions = pd.read_csv(PROMOTIONS_DATA)
-    products = pd.read_csv(PRODUCTS_DATA)
-    stores = pd.read_csv(STORES_DATA)
-    sales = pd.read_csv(SALES_DATA)
+    engine = database_engine()
+    try:
+        promotions = pd.read_sql("select * from promotions", engine)
+        products = pd.read_sql("select * from products", engine)
+        stores = pd.read_sql("select * from stores", engine)
+        sales = pd.read_sql("select * from sales_weekly", engine)
+    finally:
+        engine.dispose()
     sales["event_id"] = sales["event_id"].fillna("")
     sales["week_start"] = pd.to_datetime(sales["week_start"])
 

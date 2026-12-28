@@ -46,7 +46,11 @@ tables with primary keys and appends tables without one.
 
 ## Forecast model
 
-`scripts/forecast.py` trains an XGBoost regressor on `EDA/larkmoor_clean/promo_store_week_lift.csv`, joined with `promotions.csv`, `products.csv`, and `stores.csv`. It predicts the lift ratio (`promo units ÷ baseline units`) using discount, mechanic, display requirement, vendor funding, category, region, weeks, baseline units, and month.
+`scripts/forecast.py` reads `promo_store_week_lift`, `promotions`, `products`,
+`stores`, and `sales_weekly` through the Postgres `DATABASE_URL`. It trains an
+XGBoost regressor on the lift table and predicts the lift ratio (`promo units ÷
+baseline units`) using discount, mechanic, display requirement, vendor funding,
+category, region, weeks, baseline units, and month.
 
 The builder uses the promo-loss notebook's time-ordered cross-validation and randomized XGBoost tuning setup, then writes one forecast per upcoming event to `data/forecasts.json`.
 
@@ -55,7 +59,10 @@ python -m pip install -r pipeline/requirements.txt
 python scripts/forecast.py
 ```
 
-The workflow uploads the generated rows to the `promo_forecasts` table using GitHub Actions secrets named `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Use a Supabase secret key or service-role key with database write access; never expose it in frontend code.
+The workflow reads the model data using the `DATABASE_URL` secret and uploads
+the generated rows to the `promo_forecasts` table using `SUPABASE_URL` and
+`SUPABASE_SECRET_KEY`. Use a Supabase secret key or service-role key with
+database write access; never expose it in frontend code.
 
 ## Colab analysis notebooks
 
