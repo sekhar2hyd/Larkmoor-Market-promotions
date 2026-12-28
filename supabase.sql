@@ -134,3 +134,48 @@ alter table promo_recommendations add column if not exists risk_adjusted_vendor_
 alter table promo_recommendations add column if not exists baseline_coverage numeric;
 
 alter table promo_recommendations enable row level security;
+
+grant select on table public.promo_recommendations to anon, authenticated;
+grant select on table public.promo_forecasts to anon, authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'promo_recommendations'
+      and policyname = 'public read'
+  ) then
+    create policy "public read"
+      on public.promo_recommendations
+      for select
+      to anon, authenticated
+      using (true);
+  else
+    alter policy "public read"
+      on public.promo_recommendations
+      to anon, authenticated
+      using (true);
+  end if;
+
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'promo_forecasts'
+      and policyname = 'public read'
+  ) then
+    create policy "public read"
+      on public.promo_forecasts
+      for select
+      to anon, authenticated
+      using (true);
+  else
+    alter policy "public read"
+      on public.promo_forecasts
+      to anon, authenticated
+      using (true);
+  end if;
+end
+$$;
