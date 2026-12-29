@@ -461,16 +461,22 @@ def build_recommendations(
             if incremental_gm > 0
             else "REJECT"
         )
-        reason = (
-            "Risk-adjusted incremental gross margin is positive and "
-            "display execution exceeds 70%. "
-            if decision == "APPROVE"
-            else "Risk-adjusted profitability is positive, but display "
-            "execution coverage is below 70%. "
-            if decision == "CHECK"
-            else "Risk-adjusted incremental gross margin is negative "
-            "after regional display probability and baseline comparisons."
-        )
+        target_gm = baseline_gm * 0.10
+        if incremental_gm <= 0:
+            reason = (
+                "Incremental GM is negative after expected vendor funding."
+                if promised_funding > 0
+                else "Incremental GM is negative; lift does not cover the discount."
+            )
+        elif incremental_gm < target_gm:
+            reason = "Margin is positive but below the 10% target."
+        elif execution_rate < 0.70:
+            reason = (
+                f"Meets the 10% target, but display execution is "
+                f"{execution_rate:.0%} (needs 70%)."
+            )
+        else:
+            reason = "Meets the 10% target with at least 70% display execution."
         reason = reason.rstrip()
 
         recommendations.append(
