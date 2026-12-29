@@ -79,7 +79,7 @@ function renderQueue() {
   } else {
     list.innerHTML = visible.map(p => {
       const view = viewOf(p);
-      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Reject";
+      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Confirm reject";
       return `
       <article class="promo-card">
         <div class="promo-icon">${icons[p.category] || icons.Paper}</div>
@@ -87,13 +87,14 @@ function renderQueue() {
           <span class="category">${p.category} · ${p.event_id}</span>
           <h3>${p.name}</h3>
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
+          <p class="reason">${p.reason}</p>
         </div>
         <div class="confidence">
           <div class="confidence-top"><span>${view.display_probability ? "Display probability" : "Display executed"}</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
           <div class="confidence-bar"><i style="width:${view.display_probability || p.execution_rate}%"></i></div>
           <div class="forecast">
             <strong>${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</strong>
-            <span>risk-adjusted incremental GM · ${view.display_probability ? "funding adjusted" : `${p.execution_rate}% execution`}</span>
+            <span>${p.reason.startsWith("Forecast-based") ? "forecast incremental GM" : "risk-adjusted incremental GM"} · ${view.display_probability ? "funding adjusted" : `${p.execution_rate}% execution`}</span>
           </div>
         </div>
         <div class="promo-actions">
