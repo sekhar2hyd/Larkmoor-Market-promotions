@@ -369,6 +369,15 @@ def build_recommendations(
                 if region_incremental_gm > 0
                 else "REJECT"
             )
+            region_reason = (
+                "Incremental GM is positive and display probability "
+                "is at least 70%. "
+                if region_decision == "APPROVE"
+                else "Incremental GM is positive, but display "
+                "probability is below 70%. "
+                if region_decision == "CHECK"
+                else "Incremental GM is negative."
+            )
             region_metrics_by_region[region] = {
                 "baseline_gm": _round_number(region_baseline_gm, 2),
                 "actual_gm": _round_number(region_actual_gm, 2),
@@ -402,6 +411,7 @@ def build_recommendations(
                     1,
                 ),
                 "decision": region_decision,
+                "reason": region_reason.rstrip(),
             }
 
         region_metrics = {

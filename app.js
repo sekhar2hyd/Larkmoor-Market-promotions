@@ -43,9 +43,14 @@ function viewOf(promo) {
     ...promo,
     ...region,
     decision: region.decision,
-    reason: region.incremental_gm >= 0
-      ? `${activeRegion}: risk-adjusted incremental GM is positive. Funding is valued at the ${region.display_probability}% display probability.`
-      : `${activeRegion}: risk-adjusted incremental GM is negative after applying the ${region.display_probability}% display probability.`
+    reason:
+      region.incremental_gm <= 0
+        ? `${activeRegion}: incremental GM is negative after the ${region.display_probability}% display probability.`
+        : region.incremental_gm < 0.10 * region.baseline_gm
+          ? `${activeRegion}: margin is positive but below the 10% target.`
+          : region.execution_rate < 70
+            ? `${activeRegion}: meets the 10% target, but display execution is ${region.execution_rate}% (needs 70%).`
+            : `${activeRegion}: meets the 10% target with ${region.execution_rate}% display execution.`
   };
 }
 
@@ -87,7 +92,7 @@ function renderQueue() {
           <span class="category">${p.category} · ${p.event_id}</span>
           <h3>${p.name}</h3>
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
-          <p class="reason">${p.reason}</p>
+          <p class="reason">${view.reason}</p>
         </div>
         <div class="confidence">
           <div class="confidence-top"><span>${view.display_probability ? "Display probability" : "Display executed"}</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
@@ -202,17 +207,19 @@ function openDecision(promo, action) {
   const targetGM = view.baseline_gm * 1.10;
   const forecastGM = view.baseline_gm + view.incremental_gm;
   const targetGap = forecastGM - targetGM;
-  document.getElementById("modal-title").textContent = action === "approve" ? "Approve promotion?" : "Reject promotion?";
+  const cushion = forecastGM - targetGM;
+  const thin = view.incremental_gm > 0 && cushion < 0.5 * (targetGM - view.baseline_gm);
+  const titles = { approve: "Approve promotion?", reject: "Reject promotion?" };
+  document.getElementById("modal-title").textContent =
+    view.decision === "CHECK" && action === "approve" ? "Approve despite risk?" : titles[action];
   document.getElementById("modal-eyebrow").textContent = `${promo.category} · ${promo.event_id}`;
   document.getElementById("modal-promo").innerHTML =
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
-     Baseline GM: ${formatMoney(view.baseline_gm)} · Risk-adjusted incremental GM: ${formatMoney(view.incremental_gm)}<br>
-     Target GM (baseline + 10%): ${formatMoney(targetGM)} · With promotion: ${formatMoney(forecastGM)} · <span class="${targetGap >= 0 ? "pill" : "warning"}">${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`}</span><br>
-     Promised funding: ${formatMoney(view.promised_funding || 0)} · ${view.display_probability
-       ? `Display probability: ${view.display_probability}%`
-       : `Display executed: ${promo.execution_rate}%`}<br>
-     Agent: ${view.decision} · ${view.display_probability ? "region-adjusted" : `${promo.confidence}% data confidence`}</p>
+     Baseline GM: ${formatMoney(view.baseline_gm)} · ${promo.reason?.startsWith("Forecast-based") ? "Forecast" : "Risk-adjusted"} incremental GM: ${formatMoney(view.incremental_gm)}<br>
+     Target GM (baseline + 10%): ${formatMoney(targetGM)} · With promotion: ${formatMoney(forecastGM)} · <span class="${targetGap >= 0 ? "pill" : "warning"}">${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`}</span>${thin ? ' · <span class="warning">Thin margin — sensitive to forecast error</span>' : ""}<br>
+     Promised funding: ${formatMoney(view.promised_funding)}${view.promised_funding > 0 ? ` · Display probability: ${view.display_probability}%` : ""}<br>
+     Agent: ${view.decision} · Display executed: ${view.execution_rate}% · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
      <p><strong>${view.reason}</strong></p>`;
   document.getElementById("decision-reason").value = "";
   document.getElementById("reason-required").textContent = "(required)";
