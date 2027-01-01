@@ -41,6 +41,7 @@ app.add_middleware(
         for origin in os.environ.get("ALLOWED_ORIGINS", "").split(",")
         if origin.strip()
     ],
+    allow_origin_regex=os.environ.get("ALLOWED_ORIGIN_REGEX") or None,
     allow_methods=["POST"],
     allow_headers=["content-type"],
 )
