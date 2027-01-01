@@ -46,12 +46,12 @@ function viewOf(promo) {
     decision: region.decision,
     reason:
       region.incremental_gm <= 0
-        ? `${activeRegion}: incremental GM is negative after the ${region.display_probability}% display probability.`
-        : region.incremental_gm < 0.10 * region.baseline_gm
-          ? `${activeRegion}: margin is positive but below the 10% target.`
+        ? `${activeRegion}: true incremental margin is zero or negative.`
+        : region.incremental_gm <= 0.10 * region.baseline_gm
+          ? `${activeRegion}: true incremental margin is positive but thin.`
           : region.execution_rate < 70
-            ? `${activeRegion}: meets the 10% target, but display execution is ${region.execution_rate}% (needs 70%).`
-            : `${activeRegion}: meets the 10% target with ${region.execution_rate}% display execution.`
+            ? `${activeRegion}: margin exceeds the safety cushion, but display execution is ${region.execution_rate}% (needs 70%).`
+            : `${activeRegion}: margin exceeds the safety cushion with ${region.execution_rate}% display execution.`
   };
 }
 
@@ -119,22 +119,34 @@ function updateForecast(queue) {
     p.region_scope === "All" ||
     p.region_scope === activeRegion
   );
-  const baselineGM = regionalQueue.reduce((sum, p) => sum + viewOf(p).baseline_gm, 0);
-  const approveGM = regionalQueue.reduce((sum, p) => {
-    const view = viewOf(p);
-    return sum + (view.decision === "APPROVE" ? view.incremental_gm : 0);
-  }, 0);
+  const measured = promotions.filter(p =>
+    p.measurement === "measured" &&
+    (activeRegion === "All regions" || p.region_scope === "All" || p.region_scope === activeRegion)
+  );
+  const latestMeasured = measured.reduce((latest, p) =>
+    p.start_week > latest ? p.start_week : latest, ""
+  );
+  const cutoff = latestMeasured
+    ? new Date(new Date(latestMeasured + "T00:00:00").getTime() - 364 * 86400000).toISOString().slice(0, 10)
+    : "";
+  const baselineGM = measured
+    .filter(p => p.start_week >= cutoff)
+    .reduce((sum, p) => sum + viewOf(p).incremental_gm, 0);
   const target = baselineGM * 1.10;
-  const forecast = baselineGM + approveGM;
+  const targetGap = target - baselineGM;
+  const lossAvoided = regionalQueue.reduce((sum, p) => {
+    const view = viewOf(p);
+    return sum + (view.decision === "REJECT" ? Math.max(0, -view.incremental_gm) : 0);
+  }, 0);
 
   document.querySelector(".kpi-grid .kpi-card:first-child .kpi-value").textContent = formatMoney(baselineGM);
   document.querySelector(".kpi-grid .kpi-card.target .kpi-value").textContent = formatMoney(target);
-  document.getElementById("forecast-value").textContent = formatMoney(forecast);
-  const pct = baselineGM ? approveGM / (target - baselineGM) * 100 : 0;
-  const gap = document.getElementById("forecast-gap");
-  gap.textContent = `${pct.toFixed(1)}% of 10% target`;
-  gap.className = pct >= 100 ? "pill" : "warning";
-  document.getElementById("target-needed").textContent = `+${formatMoney(target - baselineGM)}`;
+  document.getElementById("forecast-value").textContent = formatMoney(lossAvoided);
+  const pct = targetGap ? lossAvoided / targetGap * 100 : 0;
+  const gapLabel = document.getElementById("forecast-gap");
+  gapLabel.textContent = `${pct.toFixed(1)}% of CFO gap`;
+  gapLabel.className = pct >= 100 ? "pill" : "warning";
+  document.getElementById("target-needed").textContent = `+${formatMoney(targetGap)} gap`;
   if (queue.length) {
     const start = new Date(queue[0].start_week + "T00:00:00");
     const end = new Date(start);
@@ -167,19 +179,19 @@ function renderPortfolio() {
 
 function renderForecast() {
   const grid = document.getElementById("forecast-grid");
-  grid.innerHTML = forecasts
-    .map(forecast => {
-      const promo = promotions.find(p => p.event_id === forecast.event_id);
+  grid.innerHTML = promotions
+    .filter(promo => promo.measurement === "forecast")
+    .map(promo => {
       return `
       <article class="portfolio-card">
-        <span class="category">${promo?.category || "Promotion"} · ${forecast.flag}</span>
-        <h3>${promo?.name || forecast.event_id}</h3>
+        <span class="category">${promo.category || "Promotion"} · Forecast</span>
+        <h3>${promo.name || promo.event_id}</h3>
         <div class="portfolio-stats">
-          <div><span>Baseline GM</span><strong>${formatMoney(forecast.baseline_gm)}</strong></div>
-          <div><span>Predicted units</span><strong>${forecast.predicted_units.toLocaleString()}</strong></div>
-          <div><span>Predicted sales</span><strong>${formatMoney(forecast.predicted_sales)}</strong></div>
-          <div><span>Forecast incremental GM</span><strong>${formatMoney(forecast.forecast_incremental_gm)}</strong></div>
-          <div><span>10% target</span><strong>${forecast.percent_of_10pct_target}%</strong></div>
+          <div><span>Baseline GM</span><strong>${formatMoney(promo.baseline_gm)}</strong></div>
+          <div><span>Predicted units</span><strong>${promo.actual_units.toLocaleString()}</strong></div>
+          <div><span>Predicted sales</span><strong>${formatMoney(promo.actual_gm + promo.actual_units * promo.unit_cost)}</strong></div>
+          <div><span>True incremental margin</span><strong>${formatMoney(promo.incremental_gm)}</strong></div>
+          <div><span>Stock-up / siblings</span><strong>${formatMoney(promo.stockup_gm)} / ${formatMoney(promo.sibling_gm)}</strong></div>
         </div>
       </article>`;
     }).join("");
@@ -205,15 +217,13 @@ function renderLog() {
 function openDecision(promo, action) {
   selectedPromo = promo;
   const view = viewOf(promo);
-  const targetGM = view.baseline_gm * 1.10;
-  const forecastGM = view.baseline_gm + view.incremental_gm;
-  const targetGap = forecastGM - targetGM;
-  const cushion = forecastGM - targetGM;
-  const thin = view.incremental_gm > 0 && cushion < 0.5 * (targetGM - view.baseline_gm);
+  const promoMarginChange = view.actual_gm - view.baseline_gm;
   const funding = activeRegion === "All regions"
     ? view.risk_adjusted_vendor_funding
     : view.expected_funding;
-  const preFunding = view.incremental_gm - funding;
+  const stockup = view.stockup_gm ?? 0;
+  const siblings = view.sibling_gm ?? 0;
+  const net = promoMarginChange + funding + stockup + siblings;
   const titles = { approve: "Approve promotion?", reject: "Reject promotion?" };
   const override = action === "approve" && view.decision !== "APPROVE";
   selectedOverride = override;
@@ -224,8 +234,7 @@ function openDecision(promo, action) {
   document.getElementById("modal-promo").innerHTML =
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
-     Baseline GM: ${formatMoney(view.baseline_gm)} · ${promo.reason?.startsWith("Forecast-based") ? "Forecast" : "Risk-adjusted"} incremental GM: ${formatMoney(view.incremental_gm)}${funding > 0 ? ` (${formatMoney(preFunding)} before funding)` : ""}<br>
-     Target GM (baseline + 10%): ${formatMoney(targetGM)} · With promotion: ${formatMoney(forecastGM)} · <span class="${targetGap >= 0 ? "pill" : "warning"}">${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`}</span>${thin ? ' · <span class="warning">Thin margin — sensitive to forecast error</span>' : ""}<br>
+     Promo margin change: ${formatMoney(promoMarginChange)} · Funding: ${formatMoney(funding)} · Stock-up: ${formatMoney(stockup)} · Siblings: ${formatMoney(siblings)} · Net: ${formatMoney(net)}<br>
      Promised funding: ${formatMoney(view.promised_funding)}${view.display_probability != null && view.promised_funding > 0 ? ` · Display probability: ${view.display_probability}%` : ""}<br>
      Agent: ${view.decision} · Display executed: ${view.execution_rate}% · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
      <p><strong>${view.reason}</strong></p>`;

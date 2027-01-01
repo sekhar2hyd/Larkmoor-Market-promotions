@@ -731,23 +731,23 @@ def build_recommendations(
                 + region_sibling_gm
             )
             region_execution_rate = _exec_rate(region_totals)
-            region_target = 0.10 * region_baseline_gm
+            safety_cushion = 0.10 * region_baseline_gm
             region_decision = (
                 "APPROVE"
-                if region_incremental_gm >= region_target
+                if region_incremental_gm > safety_cushion
                 and region_execution_rate >= 0.70
                 else "CHECK"
                 if region_incremental_gm > 0
                 else "REJECT"
             )
             region_reason = (
-                "Incremental GM is positive and display probability "
-                "is at least 70%. "
+                "True incremental margin is positive, exceeds the safety "
+                "cushion, and display execution is at least 70%. "
                 if region_decision == "APPROVE"
-                else "Incremental GM is positive, but display "
-                "probability is below 70%. "
+                else "True incremental margin is positive, but is thin or "
+                "display execution is below 70%. "
                 if region_decision == "CHECK"
-                else "Incremental GM is negative."
+                else "True incremental margin is zero or negative."
             )
             region_metrics_by_region[region] = {
                 "baseline_gm": _round_number(region_baseline_gm, 2),
@@ -834,30 +834,33 @@ def build_recommendations(
         low_confidence = baseline_week_count < 12
         if low_confidence:
             confidence = min(confidence, 49)
-        target_gm = 0.10 * baseline_gm
+        safety_cushion = 0.10 * baseline_gm
         decision = (
             "APPROVE"
-            if incremental_gm >= target_gm and execution_rate >= 0.70
+            if incremental_gm > safety_cushion and execution_rate >= 0.70
             else "CHECK"
             if incremental_gm > 0
             else "REJECT"
         )
-        target_gm = baseline_gm * 0.10
         if incremental_gm <= 0:
             reason = (
-                "Incremental GM is negative after expected vendor funding."
+                "True incremental margin is zero or negative."
                 if promised_funding > 0
-                else "Incremental GM is negative; lift does not cover the discount."
+                else "True incremental margin is zero or negative."
             )
-        elif incremental_gm < target_gm:
-            reason = "Margin is positive but below the 10% target."
+        elif incremental_gm <= safety_cushion:
+            reason = "True incremental margin is positive but thin."
         elif execution_rate < 0.70:
             reason = (
-                f"Meets the 10% target, but display execution is "
+                f"True incremental margin exceeds the safety cushion, but "
+                f"display execution is "
                 f"{execution_rate:.0%} (needs 70%)."
             )
         else:
-            reason = "Meets the 10% target with at least 70% display execution."
+            reason = (
+                "True incremental margin exceeds the safety cushion "
+                "with at least 70% display execution."
+            )
         reason = reason.rstrip()
         if is_pending:
             reason = "Forecast-based (no sales yet): " + reason

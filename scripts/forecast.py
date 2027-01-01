@@ -331,21 +331,6 @@ def build_forecasts(model, upcoming, feature_rows):
             )
 
         incr_gm = promo_gm + exp_funding - baseline_gm
-        target_gm = 0.10 * baseline_gm
-        target_gap = incr_gm - target_gm
-        percent_of_target = (
-            (incr_gm / target_gm * 100)
-            if target_gm
-            else 0
-        )
-
-        if incr_gm < 0:
-            flag = "LOSS"
-        elif target_gap >= 0:
-            flag = "ON TRACK"
-        else:
-            flag = "AT RISK"
-
         forecasts.append(
             {
                 "event_id": promo["event_id"],
@@ -353,8 +338,6 @@ def build_forecasts(model, upcoming, feature_rows):
                 "predicted_sales": round(predicted_sales, 2),
                 "baseline_gm": round(baseline_gm, 2),
                 "forecast_incremental_gm": round(incr_gm, 2),
-                "percent_of_10pct_target": round(percent_of_target, 1),
-                "flag": flag,
             }
         )
 

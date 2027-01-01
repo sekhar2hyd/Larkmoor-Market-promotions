@@ -93,10 +93,12 @@ create table if not exists promo_forecasts (
   predicted_sales numeric not null,
   baseline_gm numeric not null,
   forecast_incremental_gm numeric not null,
-  percent_of_10pct_target numeric not null,
-  flag text not null check (flag in ('ON TRACK', 'AT RISK', 'LOSS')),
   updated_at timestamptz not null default now()
 );
+
+alter table promo_forecasts
+  drop column if exists percent_of_10pct_target,
+  drop column if exists flag;
 
 alter table promo_forecasts enable row level security;
 
