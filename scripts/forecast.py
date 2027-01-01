@@ -28,6 +28,16 @@ NUMERIC_FEATURES = [
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
 DISPLAY_PROBABILITY = {"North": 0.77, "Central": 0.77, "South": 0.47}
 RANDOM_SEED = 42
+CHANGE_OPTIONS = [
+    ("TPR", 15),
+    ("TPR", 20),
+    ("TPR", 25),
+    ("TPR", 30),
+    ("MULTIBUY", 20),
+    ("MULTIBUY", 25),
+    ("MULTIBUY", 33),
+    ("BOGO", 50),
+]
 
 
 def database_engine():
@@ -344,6 +354,51 @@ def build_forecasts(model, upcoming, feature_rows):
     return sorted(forecasts, key=lambda item: item["event_id"])
 
 
+def build_scenarios(model, upcoming, feature_rows):
+    """Predict units by region for each alternative offer.
+
+    Assumes the vendor keeps funding the same share of the discount.
+    """
+    scenarios = {}
+    for promo in upcoming.to_dict("records"):
+        rows = feature_rows[feature_rows["event_id"] == promo["event_id"]]
+        discount = float(promo["discount_pct"])
+        if discount == 0:
+            scenarios[promo["event_id"]] = []
+            continue
+        price = float(promo["regular_price"])
+        funding = float(promo["vendor_funding_per_unit"])
+        funding_share = funding / (price * discount / 100)
+        options = []
+        for mechanic, option_discount in CHANGE_OPTIONS:
+            if (mechanic, option_discount) == (promo["mechanic"], discount):
+                continue
+            option_funding = funding_share * price * option_discount / 100
+            option_rows = rows.assign(
+                mechanic=mechanic,
+                discount_pct=float(option_discount),
+                vendor_funding_per_unit=option_funding,
+            )
+            units = option_rows["baseline_units"].to_numpy() * model.predict(
+                option_rows[FEATURES]
+            )
+            options.append(
+                {
+                    "mechanic": mechanic,
+                    "discount_pct": option_discount,
+                    "funding_per_unit": round(option_funding, 2),
+                    "units": {
+                        region: round(
+                            float(units[(rows["region"] == region).to_numpy()].sum()), 1
+                        )
+                        for region in rows["region"].unique()
+                    },
+                }
+            )
+        scenarios[promo["event_id"]] = options
+    return scenarios
+
+
 def write_to_supabase(forecasts):
     supabase_url = os.environ.get("SUPABASE_URL")
     supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get(
@@ -400,6 +455,9 @@ def main():
     )
 
     forecasts = build_forecasts(model, upcoming, feature_rows)
+    scenarios = build_scenarios(model, upcoming, feature_rows)
+    for forecast in forecasts:
+        forecast["scenarios"] = scenarios[forecast["event_id"]]
     write_to_supabase(forecasts)
 
 
