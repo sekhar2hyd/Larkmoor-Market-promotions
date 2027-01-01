@@ -11,6 +11,13 @@
   --red: #a84a40;
   --blue: #557a70;
 }
+
+.phone-summary { display: none; }
+@media (max-width: 850px) {
+  .phone-summary { display: block; margin: 6px 0; font-size: 15px; font-weight: 800; color: #2f5b49; }
+  .phone-summary.check { color: #966b35; }
+  .phone-summary.reject { color: #a8443c; }
+}
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--ink); background: #edf0ec; }
 button, textarea { font: inherit; }

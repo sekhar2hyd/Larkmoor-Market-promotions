@@ -93,6 +93,7 @@ function renderQueue() {
           <span class="category">${p.category} · ${p.event_id}</span>
           <h3>${p.name}</h3>
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
+          <div class="phone-summary ${view.decision.toLowerCase()}">${view.decision} · ${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</div>
           <p class="reason">${view.reason}</p>
         </div>
         <div class="confidence">
@@ -262,10 +263,11 @@ function closeDecision() {
 function saveDecision(status) {
   const reason = document.getElementById("decision-reason").value.trim();
   selectedOverride = status === "Approved" && viewOf(selectedPromo).decision !== "APPROVE";
-  if (!reason || (selectedOverride && reason.split(/\s+/).length < 3)) {
+  const isChip = [...document.querySelectorAll("#reason-chips button")].some(b => b.textContent === reason);
+  if (!reason || (selectedOverride && (reason.split(/\s+/).length < 3 || isChip))) {
     document.getElementById("decision-reason").focus();
     document.getElementById("reason-required").textContent =
-      selectedOverride ? "(override requires at least 3 words)" : "(please add a reason)";
+      selectedOverride ? "(override needs your own reason, at least 3 words)" : "(please add a reason)";
     return;
   }
   const promoName = selectedPromo.name;
