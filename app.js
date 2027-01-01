@@ -1,5 +1,7 @@
 const SUPABASE_URL = "https://apimayjzkpufnutxaofi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_JuIxr2wHqxMZkXvF_yBfQA_x1KVnBhc";
+// Cloud Run address of the review agent. Leave empty to hide the Ask screen.
+const AGENT_URL = "";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 async function loadDecisions() {
@@ -320,7 +322,7 @@ function switchView(view) {
   document.getElementById(`${view}-view`).classList.add("active");
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   document.getElementById("page-title").textContent =
-    view === "queue" ? "Review queue" : view === "portfolio" ? "Portfolio" : view === "forecast" ? "Forecast" : "Decision log";
+    view === "queue" ? "Review queue" : view === "portfolio" ? "Portfolio" : view === "forecast" ? "Forecast" : view === "ask" ? "Ask the agent" : "Decision log";
   if (view === "portfolio") renderPortfolio();
   if (view === "forecast") renderForecast();
   if (view === "decisions") renderLog();
@@ -429,4 +431,94 @@ document.getElementById("new-analysis").addEventListener("click", () => {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+
+let chatSession = null;
+let chatBusy = false;
+
+function addChat(role, text) {
+  const bubble = document.createElement("div");
+  bubble.className = `chat-bubble ${role}`;
+  bubble.textContent = text;
+  document.getElementById("chat-log").append(bubble);
+  bubble.scrollIntoView({ block: "nearest" });
+  return bubble;
+}
+
+function addConfirm(pending) {
+  const box = addChat("confirm", pending.summary);
+  const actions = document.createElement("div");
+  actions.className = "modal-actions";
+  [["Cancel", false, "reject-btn"], ["Confirm and save", true, "approve-btn"]].forEach(([label, approved, style]) => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.className = style;
+    button.addEventListener("click", () => {
+      actions.remove();
+      askAgent({ confirm: { id: pending.id, approved } });
+    });
+    actions.append(button);
+  });
+  box.append(actions);
+  box.scrollIntoView({ block: "nearest" });
+}
+
+function setChatEnabled(enabled) {
+  document.querySelectorAll("#chat-form input, #chat-form button, #chat-chips button")
+    .forEach(element => { element.disabled = !enabled; });
+}
+
+async function askAgent(body) {
+  if (chatBusy) return;
+  chatBusy = true;
+  setChatEnabled(false);
+  if (body.message) addChat("user", body.message);
+  const thinking = addChat("agent", "Checking the numbers…");
+  let waiting = false;
+  try {
+    const response = await fetch(`${AGENT_URL}/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ session_id: chatSession, ...body })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      if (response.status === 410) chatSession = null;
+      throw new Error(typeof data.detail === "string" ? data.detail : "Please try again.");
+    }
+    chatSession = data.session_id;
+    thinking.textContent = data.reply;
+    if (data.pending) {
+      waiting = true;
+      addConfirm(data.pending);
+    }
+    if (data.saved) {
+      await loadDecisions();
+      renderQueue();
+      renderLog();
+    }
+  } catch (error) {
+    thinking.textContent = error instanceof SyntaxError || error instanceof TypeError
+      ? "The agent can't be reached. Check your connection and try again."
+      : error.message;
+  }
+  chatBusy = false;
+  setChatEnabled(!waiting);
+}
+
+if (AGENT_URL) {
+  document.querySelectorAll('[data-view="ask"]').forEach(button => { button.hidden = false; });
+  document.querySelector(".bottom-nav").classList.add("with-ask");
+  document.getElementById("chat-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = document.getElementById("chat-input");
+    const message = input.value.trim();
+    if (!message || chatBusy) return;
+    input.value = "";
+    askAgent({ message });
+  });
+  document.getElementById("chat-chips").addEventListener("click", event => {
+    if (event.target.tagName === "BUTTON") askAgent({ message: event.target.textContent });
+  });
 }
