@@ -85,7 +85,7 @@ function renderQueue() {
   } else {
     list.innerHTML = visible.map(p => {
       const view = viewOf(p);
-      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Reject";
+      const outcome = activeRegion === "All regions" && p.advice === "CHANGE" ? "See change" : view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Reject";
       return `
       <article class="promo-card">
         <div class="promo-icon">${icons[p.category] || icons.Paper}</div>
@@ -227,7 +227,7 @@ function openDecision(promo, action) {
   const stockup = view.stockup_gm ?? 0;
   const siblings = view.sibling_gm ?? 0;
   const net = promoMarginChange + funding + stockup + siblings;
-  const titles = { approve: "Approve promotion?", reject: "Reject promotion?" };
+  const titles = { approve: "Approve promotion?", reject: activeRegion === "All regions" && promo.advice === "CHANGE" ? "Change or reject?" : "Reject promotion?" };
   const override = action === "approve" && view.decision !== "APPROVE";
   selectedOverride = override;
   document.getElementById("modal-title").textContent =
