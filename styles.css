@@ -47,8 +47,8 @@ main { grid-column: 2; min-width: 0; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
 .eyebrow { margin: 0 0 7px; color: #77857e; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; }
 h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 32px; line-height: 1.1; font-weight: 600; }
-.last-updated { color: #7a8781; font-size: 11px; padding-bottom: 4px; }
-.last-updated span { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #70a47d; margin-right: 6px; }
+.last-updated { color: #7a8781; font-size: 11px; padding-bottom: 4px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.last-updated span:first-child { display: block; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #70a47d; }
 .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 34px; }
 .kpi-card { background: white; border: 1px solid #e1e5e2; border-radius: 8px; padding: 18px 20px 15px; min-height: 124px; }
 .kpi-card.target { border-top: 3px solid var(--lime); }
@@ -69,7 +69,7 @@ h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 32px;
 .filter-menu { display: none; position: absolute; right: 0; top: 41px; width: 180px; background: white; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 12px 30px rgba(27,50,41,.12); z-index: 30; padding: 5px; }
 .filter-menu.open { display: grid; }.filter-menu button { border: 0; background: white; text-align: left; border-radius: 5px; padding: 9px 10px; font-size: 12px; }.filter-menu button:hover { background: #f1f4f1; }
 .recommendation-list { display: grid; gap: 8px; }
-.promo-card { background: white; border: 1px solid #e1e5e2; border-radius: 8px; display: grid; grid-template-columns: 45px 1.45fr 1fr 132px; align-items: center; min-height: 104px; padding: 12px 14px 12px 12px; transition: .18s ease; }
+.promo-card { background: white; border: 1px solid #e1e5e2; border-radius: 8px; display: grid; grid-template-columns: 45px 1.45fr 1fr 170px; column-gap: 16px; align-items: center; min-height: 104px; padding: 12px 14px 12px 12px; transition: .18s ease; }
 .promo-card:hover { border-color: #bac6c0; box-shadow: 0 5px 18px rgba(31,53,45,.06); }
 .promo-icon { width: 42px; height: 42px; border-radius: 7px; background: #edf1e9; display: grid; place-items: center; color: #4d685d; }.promo-icon svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .promo-main { min-width: 0; }.category { color: #87928d; font-size: 9px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; }.promo-main h3 { margin: 5px 0 6px; font-size: 14px; }.promo-meta { color: #7e8984; font-size: 10px; }

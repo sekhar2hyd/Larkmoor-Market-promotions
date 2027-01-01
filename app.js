@@ -85,7 +85,7 @@ function renderQueue() {
   } else {
     list.innerHTML = visible.map(p => {
       const view = viewOf(p);
-      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Confirm reject";
+      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Reject";
       return `
       <article class="promo-card">
         <div class="promo-icon">${icons[p.category] || icons.Paper}</div>
@@ -104,8 +104,8 @@ function renderQueue() {
           </div>
         </div>
         <div class="promo-actions">
-          <button class="review-btn" data-action="reject" data-id="${p.event_id}">Reject</button>
-          <button class="review-btn approve" data-action="approve" data-id="${p.event_id}">${outcome}</button>
+          <button class="review-btn" data-action="${view.decision === "REJECT" ? "approve" : "reject"}" data-id="${p.event_id}">${view.decision === "REJECT" ? "Override" : "Reject"}</button>
+          <button class="review-btn approve" data-action="${view.decision === "REJECT" ? "reject" : "approve"}" data-id="${p.event_id}">${outcome}</button>
         </div>
       </article>`;
     }).join("");
@@ -231,12 +231,21 @@ function openDecision(promo, action) {
     override ? (view.decision === "REJECT" ? "Override reject?" : "Approve despite risk?")
              : titles[action];
   document.getElementById("modal-eyebrow").textContent = `${promo.category} · ${promo.event_id}`;
+  const rejectButton = document.getElementById("reject-btn");
+  const approveButton = document.getElementById("approve-btn");
+  const agentRejects = view.decision === "REJECT";
+  rejectButton.classList.toggle("approve-btn", agentRejects);
+  rejectButton.classList.toggle("reject-btn", !agentRejects);
+  approveButton.classList.toggle("approve-btn", !agentRejects);
+  approveButton.classList.toggle("reject-btn", agentRejects);
+  rejectButton.textContent = "Reject";
+  approveButton.textContent = agentRejects ? "Override and approve" : "Approve promotion";
   document.getElementById("modal-promo").innerHTML =
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
      Promo margin change: ${formatMoney(promoMarginChange)} · Funding: ${formatMoney(funding)} · Stock-up: ${formatMoney(stockup)} · Siblings: ${formatMoney(siblings)} · Net: ${formatMoney(net)}<br>
      Promised funding: ${formatMoney(view.promised_funding)}${view.display_probability != null && view.promised_funding > 0 ? ` · Display probability: ${view.display_probability}%` : ""}<br>
-     Agent: ${view.decision} · Display executed: ${view.execution_rate}% · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
+     Agent: ${view.decision} · ${!promo.display_required ? "No display needed" : `${promo.measurement === "forecast" ? "Expected display rate" : "Display executed"}: ${view.execution_rate}%`} · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
      <p><strong>${view.reason}</strong></p>`;
   document.getElementById("decision-reason").value = "";
   document.getElementById("reason-required").textContent = "(required)";
@@ -252,6 +261,7 @@ function closeDecision() {
 
 function saveDecision(status) {
   const reason = document.getElementById("decision-reason").value.trim();
+  selectedOverride = status === "Approved" && viewOf(selectedPromo).decision !== "APPROVE";
   if (!reason || (selectedOverride && reason.split(/\s+/).length < 3)) {
     document.getElementById("decision-reason").focus();
     document.getElementById("reason-required").textContent =
