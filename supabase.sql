@@ -231,3 +231,25 @@ begin
   end if;
 end
 $$;
+
+
+-- Keep / change / drop advice
+alter table promo_forecasts
+  add column if not exists scenarios jsonb;
+
+alter table promo_recommendations
+  add column if not exists advice text,
+  add column if not exists advice_text text,
+  add column if not exists change_to text,
+  add column if not exists change_gain numeric;
+
+alter table promotion_decisions
+  add column if not exists category text,
+  add column if not exists region text,
+  add column if not exists change_to text;
+
+alter table promotion_decisions
+  drop constraint if exists promotion_decisions_decision_check;
+alter table promotion_decisions
+  add constraint promotion_decisions_decision_check
+  check (decision in ('Approved', 'Rejected', 'Changed'));

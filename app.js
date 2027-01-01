@@ -10,7 +10,7 @@ async function loadDecisions() {
   decisions = data.map(r => ({
     id: r.event_id, status: r.decision, reason: r.reason, category: r.category,
     time: new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
-    person: r.person, agentDecision: r.agent_decision, incrementalGM: r.incremental_gm, region: r.region
+    person: r.person, agentDecision: r.agent_decision, incrementalGM: r.incremental_gm, region: r.region, changeTo: r.change_to
   }));
   localStorage.setItem("larkmoor-decisions", JSON.stringify(decisions));
 }
@@ -93,7 +93,8 @@ function renderQueue() {
           <span class="category">${p.category} · ${p.event_id}</span>
           <h3>${p.name}</h3>
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
-          <div class="phone-summary ${view.decision.toLowerCase()}">${view.decision} · ${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</div>
+          <div class="phone-summary ${view.decision.toLowerCase()}">${activeRegion === "All regions" && p.advice ? "" : `${view.decision} · `}${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</div>
+          ${activeRegion === "All regions" && p.advice ? `<p class="advice ${p.advice.toLowerCase()}"><b>${p.advice}</b> ${p.advice_text}</p>` : ""}
           <p class="reason">${view.reason}</p>
         </div>
         <div class="confidence">
@@ -137,6 +138,7 @@ function updateForecast(queue) {
   const targetGap = target - baselineGM;
   const lossAvoided = regionalQueue.reduce((sum, p) => {
     const view = viewOf(p);
+    if (activeRegion === "All regions" && p.advice === "CHANGE") return sum + p.change_gain;
     return sum + (view.decision === "REJECT" ? Math.max(0, -view.incremental_gm) : 0);
   }, 0);
 
@@ -208,7 +210,7 @@ function renderLog() {
     const p = promotions.find(x => x.event_id === d.id);
     return `<article class="log-row">
       <span class="status-badge ${d.status.toLowerCase()}">${d.status}</span>
-      <div><h3>${p?.name || d.id}</h3><p>${d.reason}</p></div>
+      <div><h3>${p?.name || d.id}${d.changeTo ? ` → ${d.changeTo}` : ""}</h3><p>${d.reason}</p></div>
       <div class="log-meta">${d.category || p?.category}</div>
       <div class="log-meta">${d.time}<br>${d.person}</div>
     </article>`;
@@ -247,7 +249,12 @@ function openDecision(promo, action) {
      Promo margin change: ${formatMoney(promoMarginChange)} · Funding: ${formatMoney(funding)} · Stock-up: ${formatMoney(stockup)} · Siblings: ${formatMoney(siblings)} · Net: ${formatMoney(net)}<br>
      Promised funding: ${formatMoney(view.promised_funding)}${view.display_probability != null && view.promised_funding > 0 ? ` · Display probability: ${view.display_probability}%` : ""}<br>
      Agent: ${view.decision} · ${!promo.display_required ? "No display needed" : `${promo.measurement === "forecast" ? "Expected display rate" : "Display executed"}: ${view.execution_rate}%`} · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
-     <p><strong>${view.reason}</strong></p>`;
+     <p><strong>${view.reason}</strong></p>
+     ${activeRegion === "All regions" && promo.advice ? `<p class="advice ${promo.advice.toLowerCase()}"><b>${promo.advice}</b> ${promo.advice_text}</p>` : ""}`;
+  const changeButton = document.getElementById("change-btn");
+  const canChange = activeRegion === "All regions" && promo.advice === "CHANGE";
+  changeButton.hidden = !canChange;
+  changeButton.textContent = canChange ? `Change to ${promo.change_to}` : "";
   document.getElementById("decision-reason").value = "";
   document.getElementById("reason-required").textContent = "(required)";
   document.getElementById("decision-modal").hidden = false;
@@ -272,7 +279,9 @@ function saveDecision(status) {
   }
   const promoName = selectedPromo.name;
   const view = viewOf(selectedPromo);
+  const changeTo = status === "Changed" ? selectedPromo.change_to : null;
   decisions.unshift({
+    changeTo,
     id: selectedPromo.event_id,
     status,
     reason,
@@ -289,7 +298,8 @@ function saveDecision(status) {
   db.from("promotion_decisions").insert({
     event_id: selectedPromo.event_id, decision: status, reason,
     person: "Jordan Kim", agent_decision: view.decision, agent_reason: view.reason,
-    incremental_gm: view.incremental_gm, category: selectedPromo.category, region: activeRegion
+    incremental_gm: view.incremental_gm, category: selectedPromo.category, region: activeRegion,
+    change_to: changeTo
   }).then(({ error }) => { if (error) showToast("Not saved to Supabase: " + error.message); });
 }
   closeDecision();
@@ -330,6 +340,7 @@ document.getElementById("decision-modal").addEventListener("click", event => {
   if (event.target.id === "decision-modal") closeDecision();
 });
 document.getElementById("approve-btn").addEventListener("click", () => saveDecision("Approved"));
+document.getElementById("change-btn").addEventListener("click", () => saveDecision("Changed"));
 document.getElementById("reject-btn").addEventListener("click", () => saveDecision("Rejected"));
 document.getElementById("reason-chips").addEventListener("click", event => {
   if (event.target.tagName === "BUTTON") document.getElementById("decision-reason").value = event.target.textContent;

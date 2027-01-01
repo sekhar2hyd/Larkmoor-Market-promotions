@@ -187,6 +187,115 @@ def _active_promotions(promotions, store, week, subcategory=None):
     ]
 
 
+MIN_PAST_RUNS = 2
+
+
+def _money(value):
+    return f"{'-' if value < 0 else '+'}${abs(value):,.0f}"
+
+
+def add_advice(recommendations, forecasts, loss_rates):
+    """Add keep / change / drop advice to upcoming promotions."""
+    scenarios = (
+        forecasts.set_index("event_id")["scenarios"].to_dict()
+        if "scenarios" in forecasts
+        else {}
+    )
+    past = [r for r in recommendations if r["measurement"] == "measured"]
+
+    for rec in recommendations:
+        rec.update(advice=None, advice_text=None, change_to=None, change_gain=None)
+        if rec["measurement"] != "forecast":
+            continue
+
+        metrics = rec["region_metrics"]
+        current = float(rec["incremental_gm"])
+
+        if rec["decision"] == "APPROVE":
+            rec["advice"] = "KEEP"
+            rec["advice_text"] = "Run as planned."
+            continue
+
+        # Weak baseline: never suggest a new price, only protect the funding.
+        if rec["low_confidence"] and rec["decision"] == "CHECK":
+            weak = {
+                region: m["promised_funding"] - m["expected_funding"]
+                for region, m in metrics.items()
+                if m["promised_funding"] > 0 and m["execution_rate"] < 70
+            }
+            rec["advice"] = "KEEP"
+            rec["advice_text"] = (
+                f"Keep the offer, but confirm displays in {' and '.join(weak)} "
+                f"first. About ${sum(weak.values()):,.0f} of vendor funding "
+                "is at risk there."
+                if weak
+                else "Keep the offer. The baseline is too weak to suggest "
+                "a new price."
+            )
+            continue
+
+        is_private_label = rec["brand"] == "Larkmoor"
+        margin = rec["regular_price"] - rec["unit_cost"]
+        best = None
+        options = scenarios.get(rec["event_id"])
+        for option in options if isinstance(options, list) else []:
+            runs = [
+                r["incremental_gm"] / r["baseline_gm"]
+                for r in past
+                if r["subcategory"] == rec["subcategory"]
+                and (r["brand"] == "Larkmoor") == is_private_label
+                and r["mechanic"] == option["mechanic"]
+                and r["discount_pct"] == option["discount_pct"]
+                and r["baseline_gm"] > 0
+            ]
+            if len(runs) < MIN_PAST_RUNS or pd.Series(runs).median() <= 0:
+                continue
+
+            promo_price = rec["regular_price"] * (1 - option["discount_pct"] / 100)
+            net = 0.0
+            for region, units in option["units"].items():
+                base = float(metrics[region]["baseline_units"])
+                show_rate = (
+                    DISPLAY_PROBABILITY[region] if rec["display_required"] else 1.0
+                )
+                net += (
+                    units * (promo_price - rec["unit_cost"])
+                    - base * margin
+                    + units * option["funding_per_unit"] * show_rate
+                    + (units - base) * loss_rates[rec["event_id"]]
+                )
+            if best is None or net > best["net"]:
+                best = {**option, "net": net, "past_runs": len(runs)}
+
+        needed_gain = max(100.0, 0.10 * float(rec["baseline_gm"]))
+        if best and best["net"] > 0 and best["net"] - current >= needed_gain:
+            gain = best["net"] - current
+            label = f"{best['mechanic']} {best['discount_pct']}%"
+            rec["advice"] = "CHANGE"
+            rec["change_to"] = label
+            rec["change_gain"] = _round_number(gain, 2)
+            rec["advice_text"] = (
+                f"Change to {label}: {_money(best['net'])} instead of "
+                f"{_money(current)}. Past offers like "
+                f"this ({best['past_runs']}) typically made money. Needs the vendor to fund "
+                f"about ${best['funding_per_unit']:.2f} a unit."
+                if best["funding_per_unit"] > 0
+                else f"Change to {label}: {_money(best['net'])} instead of "
+                f"{_money(current)}."
+            )
+        elif rec["decision"] == "REJECT":
+            rec["advice"] = "DROP"
+            rec["advice_text"] = "Drop it. No alternative with a track record makes it pay."
+        else:
+            rec["advice"] = "CHECK"
+            rec["advice_text"] = (
+                "About break-even. No alternative with a track record does "
+                "clearly better."
+            )
+
+    return recommendations
+
+
 def build_recommendations(
     products,
     stores,
@@ -505,6 +614,7 @@ def build_recommendations(
             )
 
     recommendations = []
+    loss_rates = {}
     for promo in promo_records:
         product = products_by_sku.get(str(promo["sku"]))
         if product is None:
@@ -639,6 +749,8 @@ def build_recommendations(
             if historical_sibling_denominator
             else 0.0
         )
+
+        loss_rates[event_id] = stockup_rate + sibling_rate
 
         if is_pending:
             forecast_incremental_units = actual_units - baseline_units
@@ -949,7 +1061,7 @@ def build_recommendations(
             }
         )
 
-    return recommendations
+    return add_advice(recommendations, forecasts, loss_rates)
 
 
 def database_engine():
@@ -984,7 +1096,7 @@ def read_database_snapshot():
                         connection,
                     ),
                     "forecasts": pd.read_sql(
-                        "select event_id, predicted_units, predicted_sales "
+                        "select event_id, predicted_units, predicted_sales, scenarios "
                         "from promo_forecasts",
                         engine,
                     ),
