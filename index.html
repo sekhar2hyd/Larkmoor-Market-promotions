@@ -37,6 +37,10 @@
             <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.3 8-8 9-4.7-1-8-4-8-9V7zM8 12l2.5 2.5L16 9" /></svg>
             <span>Decision log</span>
           </button>
+          <button class="nav-item" data-view="ask" hidden>
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg>
+            <span>Ask the agent</span>
+          </button>
         </nav>
         <div class="sidebar-footer">
           <div class="avatar">JK</div>
@@ -126,6 +130,20 @@
             <div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Decision log</h1></div></div>
             <div class="decision-log" id="decision-log"></div>
           </div>
+
+          <div id="ask-view" class="view">
+            <div class="page-heading"><div><p class="eyebrow">TUESDAY REVIEW</p><h1>Ask the agent</h1></div></div>
+            <div class="chat-log" id="chat-log" aria-live="polite"></div>
+            <div class="reason-chips" id="chat-chips">
+              <button>What should I worry about this week?</button>
+              <button>Are any vendor-funded deals losing money?</button>
+              <button>Which number are you least sure of?</button>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <input id="chat-input" maxlength="1000" autocomplete="off" placeholder="Ask about this week's promotions" aria-label="Your question" />
+              <button class="approve-btn" type="submit">Send</button>
+            </form>
+          </div>
         </section>
       </main>
 
@@ -133,6 +151,7 @@
         <button class="active" data-view="queue"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Review</span></button>
         <button data-view="portfolio"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span>Portfolio</span></button>
         <button data-view="decisions"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.3 8-8 9-4.7-1-8-4-8-9V7zM8 12l2.5 2.5L16 9"/></svg><span>Log</span></button>
+        <button data-view="ask" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg><span>Ask</span></button>
       </nav>
     </div>
 

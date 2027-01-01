@@ -78,6 +78,27 @@ Never expose the secret key in frontend code.
 4. The PWA reads both tables directly from Supabase, so online users receive the
    latest data without JSON files.
 
+## Tuesday Review Agent
+
+`agent/` holds a chat agent built with Google's Agent Development Kit (ADK). It
+answers questions about the weekly review using the saved recommendations, and
+saves a decision only after the user confirms it.
+
+Run it locally:
+
+```bash
+cd agent
+python -m venv .venv
+# Windows: .venv\Scripts\activate   macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+# copy .env.example to .env and fill it in, then:
+python -m uvicorn main:app --port 8080
+```
+
+Set `AGENT_URL` at the top of `app.js` to the agent's address. While it is empty,
+the Ask screen stays hidden. The agent uses only the Supabase publishable key;
+the Gemini key belongs in `.env` locally and in Secret Manager on Google Cloud.
+
 ## Colab analysis notebooks
 
 - [Data cleaning and EDA](./EDA/Larkmoor_Data_Cleaning_EDA_commented.ipynb) profiles and cleans the supplied data, validates changes, and performs exploratory analysis.
