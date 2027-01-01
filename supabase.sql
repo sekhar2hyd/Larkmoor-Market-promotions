@@ -176,7 +176,7 @@ begin
     alter table public.promo_recommendations
       add constraint promo_recommendations_measurement_check
       check (measurement in ('measured', 'partial', 'forecast'));
-  end
+  end if;
 end
 $$;
 

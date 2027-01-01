@@ -226,6 +226,7 @@ def build_recommendations(
     sales = sales.copy()
     sales["week_start"] = pd.to_datetime(sales["week_start"])
     sales["event_id"] = sales["event_id"].fillna("")
+    sales_max_week = pd.Timestamp(sales["week_start"].max())
 
     sales_by_store_sku = {}
     sales_by_event = {}
@@ -299,16 +300,17 @@ def build_recommendations(
         rows = []
         for row in sales_by_store_sku.get((store_id, sku), []):
             week = pd.Timestamp(row["week_start"])
-            if row["event_id"] != "" or week >= cutoff:
+            if row["event_id"] != "":
                 continue
 
             prior_ends = [
                 promo["end_week"]
                 for promo in promos_by_sku.get(sku, [])
                 if promo["end_week"] <= week
+                and str(promo["region_scope"]) in ("All", str(store["region"]))
             ]
             if prior_ends and week < max(prior_ends) + pd.Timedelta(
-                weeks=4
+                weeks=3
             ):
                 continue
 
@@ -368,11 +370,13 @@ def build_recommendations(
             float(product["regular_price"]) - float(product["unit_cost"])
         )
         store_losses = {}
-        followup_complete = True
+        followup_complete = (
+            promo["end_week"] + pd.Timedelta(weeks=2)
+            <= sales_max_week
+        )
         for store in eligible_stores(promo):
             store_id = str(store["store_id"])
             stockup_gm = 0.0
-            stockup_units = 0.0
             baseline = baseline_per_week(
                 store_id,
                 sku,
@@ -397,18 +401,12 @@ def build_recommendations(
 
                 row = sales_by_store_sku_week.get((store_id, sku, week))
                 if row is None:
-                    followup_complete = False
                     continue
                 followup_rows.append(row)
                 incremental_units = float(row["units"]) - baseline
-                stockup_units += incremental_units
                 stockup_gm += incremental_units * product_margin
 
-            if len(followup_rows) < 3:
-                followup_complete = False
-
             sibling_gm = 0.0
-            sibling_units = 0.0
             for offset in range(int(promo["weeks"])):
                 week = promo["start_week"] + pd.Timedelta(weeks=offset)
                 active_subcategory_promos = [
@@ -455,7 +453,6 @@ def build_recommendations(
                         float(sibling_product["regular_price"])
                         - float(sibling_product["unit_cost"])
                     )
-                    sibling_units += incremental_units
                     sibling_gm += (
                         incremental_units
                         * sibling_margin
@@ -464,9 +461,14 @@ def build_recommendations(
 
             store_losses[store_id] = {
                 "stockup_gm": stockup_gm,
-                "stockup_units": stockup_units,
                 "sibling_gm": sibling_gm,
-                "sibling_units": sibling_units,
+                "promo_incremental_units": _sum(
+                    float(row["units"]) - baseline
+                    for row in sales_by_event.get(
+                        (event_id, store_id, sku),
+                        [],
+                    )
+                ),
             }
 
         loss_metrics[event_id] = {
@@ -491,7 +493,7 @@ def build_recommendations(
             )
             historical_stockup_units[subcategory] = (
                 historical_stockup_units.get(subcategory, 0.0)
-                + store_metrics["stockup_units"]
+                + store_metrics["promo_incremental_units"]
             )
             historical_sibling_gm[subcategory] = (
                 historical_sibling_gm.get(subcategory, 0.0)
@@ -499,7 +501,7 @@ def build_recommendations(
             )
             historical_sibling_units[subcategory] = (
                 historical_sibling_units.get(subcategory, 0.0)
-                + store_metrics["sibling_units"]
+                + store_metrics["promo_incremental_units"]
             )
 
     recommendations = []
@@ -831,7 +833,9 @@ def build_recommendations(
         baseline_week_count = _sum(
             row["baseline_rows"] for row in store_totals
         )
-        low_confidence = baseline_week_count < 12
+        low_confidence = (
+            baseline_week_count / max(1, len(store_totals)) < 12
+        )
         if low_confidence:
             confidence = min(confidence, 49)
         safety_cushion = 0.10 * baseline_gm
