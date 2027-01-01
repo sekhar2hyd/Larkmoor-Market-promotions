@@ -46,12 +46,12 @@ function viewOf(promo) {
     decision: region.decision,
     reason:
       region.incremental_gm <= 0
-        ? `${activeRegion}: incremental GM is negative after the ${region.display_probability}% display probability.`
-        : region.incremental_gm < 0.10 * region.baseline_gm
-          ? `${activeRegion}: margin is positive but below the 10% target.`
+        ? `${activeRegion}: true incremental margin is zero or negative.`
+        : region.incremental_gm <= 0.10 * region.baseline_gm
+          ? `${activeRegion}: true incremental margin is positive but thin.`
           : region.execution_rate < 70
-            ? `${activeRegion}: meets the 10% target, but display execution is ${region.execution_rate}% (needs 70%).`
-            : `${activeRegion}: meets the 10% target with ${region.execution_rate}% display execution.`
+            ? `${activeRegion}: margin exceeds the safety cushion, but display execution is ${region.execution_rate}% (needs 70%).`
+            : `${activeRegion}: margin exceeds the safety cushion with ${region.execution_rate}% display execution.`
   };
 }
 
@@ -85,7 +85,7 @@ function renderQueue() {
   } else {
     list.innerHTML = visible.map(p => {
       const view = viewOf(p);
-      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Confirm reject";
+      const outcome = view.decision === "APPROVE" ? "Approve" : view.decision === "CHECK" ? "Review risk" : "Reject";
       return `
       <article class="promo-card">
         <div class="promo-icon">${icons[p.category] || icons.Paper}</div>
@@ -93,19 +93,20 @@ function renderQueue() {
           <span class="category">${p.category} · ${p.event_id}</span>
           <h3>${p.name}</h3>
           <div class="promo-meta">${p.start_week} · ${p.region_scope} · ${p.mechanic}</div>
+          <div class="phone-summary ${view.decision.toLowerCase()}">${view.decision} · ${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</div>
           <p class="reason">${view.reason}</p>
         </div>
         <div class="confidence">
-          <div class="confidence-top"><span>${view.display_probability ? "Display probability" : "Display executed"}</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
-          <div class="confidence-bar"><i style="width:${view.display_probability || p.execution_rate}%"></i></div>
+          <div class="confidence-top"><span>${p.measurement === "forecast" ? "Expected display rate" : p.display_required ? "Display executed" : "Display"}</span><strong>${p.display_required ? `${view.execution_rate}%` : "No display needed"}</strong></div>
+          <div class="confidence-bar"><i style="width:${p.display_required ? view.execution_rate : 100}%"></i></div>
           <div class="forecast">
             <strong>${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</strong>
-            <span>${p.reason.startsWith("Forecast-based") ? "forecast incremental GM" : "risk-adjusted incremental GM"} · ${view.display_probability ? "funding adjusted" : `${p.execution_rate}% execution`}</span>
+            <span>${p.measurement === "forecast" ? "forecast incremental GM" : "measured incremental GM"} · ${p.display_required ? `${view.execution_rate}% execution` : "no display needed"}</span>
           </div>
         </div>
         <div class="promo-actions">
-          <button class="review-btn" data-action="reject" data-id="${p.event_id}">Reject</button>
-          <button class="review-btn approve" data-action="approve" data-id="${p.event_id}">${outcome}</button>
+          <button class="review-btn" data-action="${view.decision === "REJECT" ? "approve" : "reject"}" data-id="${p.event_id}">${view.decision === "REJECT" ? "Override" : "Reject"}</button>
+          <button class="review-btn approve" data-action="${view.decision === "REJECT" ? "reject" : "approve"}" data-id="${p.event_id}">${outcome}</button>
         </div>
       </article>`;
     }).join("");
@@ -119,22 +120,34 @@ function updateForecast(queue) {
     p.region_scope === "All" ||
     p.region_scope === activeRegion
   );
-  const baselineGM = regionalQueue.reduce((sum, p) => sum + viewOf(p).baseline_gm, 0);
-  const approveGM = regionalQueue.reduce((sum, p) => {
-    const view = viewOf(p);
-    return sum + (view.decision === "APPROVE" ? view.incremental_gm : 0);
-  }, 0);
+  const measured = promotions.filter(p =>
+    p.measurement === "measured" &&
+    (activeRegion === "All regions" || p.region_scope === "All" || p.region_scope === activeRegion)
+  );
+  const latestMeasured = measured.reduce((latest, p) =>
+    p.start_week > latest ? p.start_week : latest, ""
+  );
+  const cutoff = latestMeasured
+    ? new Date(new Date(latestMeasured + "T00:00:00").getTime() - 364 * 86400000).toISOString().slice(0, 10)
+    : "";
+  const baselineGM = measured
+    .filter(p => p.start_week >= cutoff)
+    .reduce((sum, p) => sum + viewOf(p).incremental_gm, 0);
   const target = baselineGM * 1.10;
-  const forecast = baselineGM + approveGM;
+  const targetGap = target - baselineGM;
+  const lossAvoided = regionalQueue.reduce((sum, p) => {
+    const view = viewOf(p);
+    return sum + (view.decision === "REJECT" ? Math.max(0, -view.incremental_gm) : 0);
+  }, 0);
 
   document.querySelector(".kpi-grid .kpi-card:first-child .kpi-value").textContent = formatMoney(baselineGM);
   document.querySelector(".kpi-grid .kpi-card.target .kpi-value").textContent = formatMoney(target);
-  document.getElementById("forecast-value").textContent = formatMoney(forecast);
-  const pct = baselineGM ? approveGM / (target - baselineGM) * 100 : 0;
-  const gap = document.getElementById("forecast-gap");
-  gap.textContent = `${pct.toFixed(1)}% of 10% target`;
-  gap.className = pct >= 100 ? "pill" : "warning";
-  document.getElementById("target-needed").textContent = `+${formatMoney(target - baselineGM)}`;
+  document.getElementById("forecast-value").textContent = formatMoney(lossAvoided);
+  const pct = targetGap ? lossAvoided / targetGap * 100 : 0;
+  const gapLabel = document.getElementById("forecast-gap");
+  gapLabel.textContent = `${pct.toFixed(1)}% of gap`;
+  gapLabel.className = pct >= 100 ? "pill" : "warning";
+  document.getElementById("target-needed").textContent = `+${formatMoney(targetGap)}`;
   if (queue.length) {
     const start = new Date(queue[0].start_week + "T00:00:00");
     const end = new Date(start);
@@ -167,19 +180,19 @@ function renderPortfolio() {
 
 function renderForecast() {
   const grid = document.getElementById("forecast-grid");
-  grid.innerHTML = forecasts
-    .map(forecast => {
-      const promo = promotions.find(p => p.event_id === forecast.event_id);
+  grid.innerHTML = promotions
+    .filter(promo => promo.measurement === "forecast")
+    .map(promo => {
       return `
       <article class="portfolio-card">
-        <span class="category">${promo?.category || "Promotion"} · ${forecast.flag}</span>
-        <h3>${promo?.name || forecast.event_id}</h3>
+        <span class="category">${promo.category || "Promotion"} · Forecast</span>
+        <h3>${promo.name || promo.event_id}</h3>
         <div class="portfolio-stats">
-          <div><span>Baseline GM</span><strong>${formatMoney(forecast.baseline_gm)}</strong></div>
-          <div><span>Predicted units</span><strong>${forecast.predicted_units.toLocaleString()}</strong></div>
-          <div><span>Predicted sales</span><strong>${formatMoney(forecast.predicted_sales)}</strong></div>
-          <div><span>Forecast incremental GM</span><strong>${formatMoney(forecast.forecast_incremental_gm)}</strong></div>
-          <div><span>10% target</span><strong>${forecast.percent_of_10pct_target}%</strong></div>
+          <div><span>Baseline GM</span><strong>${formatMoney(promo.baseline_gm)}</strong></div>
+          <div><span>Predicted units</span><strong>${promo.actual_units.toLocaleString()}</strong></div>
+          <div><span>Predicted sales</span><strong>${formatMoney(promo.actual_gm + promo.actual_units * promo.unit_cost)}</strong></div>
+          <div><span>True incremental margin</span><strong>${formatMoney(promo.incremental_gm)}</strong></div>
+          <div><span>Stock-up / siblings</span><strong>${formatMoney(promo.stockup_gm)} / ${formatMoney(promo.sibling_gm)}</strong></div>
         </div>
       </article>`;
     }).join("");
@@ -205,15 +218,13 @@ function renderLog() {
 function openDecision(promo, action) {
   selectedPromo = promo;
   const view = viewOf(promo);
-  const targetGM = view.baseline_gm * 1.10;
-  const forecastGM = view.baseline_gm + view.incremental_gm;
-  const targetGap = forecastGM - targetGM;
-  const cushion = forecastGM - targetGM;
-  const thin = view.incremental_gm > 0 && cushion < 0.5 * (targetGM - view.baseline_gm);
+  const promoMarginChange = view.actual_gm - view.baseline_gm;
   const funding = activeRegion === "All regions"
     ? view.risk_adjusted_vendor_funding
     : view.expected_funding;
-  const preFunding = view.incremental_gm - funding;
+  const stockup = view.stockup_gm ?? 0;
+  const siblings = view.sibling_gm ?? 0;
+  const net = promoMarginChange + funding + stockup + siblings;
   const titles = { approve: "Approve promotion?", reject: "Reject promotion?" };
   const override = action === "approve" && view.decision !== "APPROVE";
   selectedOverride = override;
@@ -221,13 +232,21 @@ function openDecision(promo, action) {
     override ? (view.decision === "REJECT" ? "Override reject?" : "Approve despite risk?")
              : titles[action];
   document.getElementById("modal-eyebrow").textContent = `${promo.category} · ${promo.event_id}`;
+  const rejectButton = document.getElementById("reject-btn");
+  const approveButton = document.getElementById("approve-btn");
+  const agentRejects = view.decision === "REJECT";
+  rejectButton.classList.toggle("approve-btn", agentRejects);
+  rejectButton.classList.toggle("reject-btn", !agentRejects);
+  approveButton.classList.toggle("approve-btn", !agentRejects);
+  approveButton.classList.toggle("reject-btn", agentRejects);
+  rejectButton.textContent = "Reject";
+  approveButton.textContent = agentRejects ? "Override and approve" : "Approve promotion";
   document.getElementById("modal-promo").innerHTML =
     `<h3>${promo.name}</h3>
      <p>${promo.start_week} · ${promo.region_scope} · ${promo.mechanic}<br>
-     Baseline GM: ${formatMoney(view.baseline_gm)} · ${promo.reason?.startsWith("Forecast-based") ? "Forecast" : "Risk-adjusted"} incremental GM: ${formatMoney(view.incremental_gm)}${funding > 0 ? ` (${formatMoney(preFunding)} before funding)` : ""}<br>
-     Target GM (baseline + 10%): ${formatMoney(targetGM)} · With promotion: ${formatMoney(forecastGM)} · <span class="${targetGap >= 0 ? "pill" : "warning"}">${targetGap >= 0 ? `${formatMoney(targetGap)} above` : `${formatMoney(-targetGap)} short`}</span>${thin ? ' · <span class="warning">Thin margin — sensitive to forecast error</span>' : ""}<br>
+     Promo margin change: ${formatMoney(promoMarginChange)} · Funding: ${formatMoney(funding)} · Stock-up: ${formatMoney(stockup)} · Siblings: ${formatMoney(siblings)} · Net: ${formatMoney(net)}<br>
      Promised funding: ${formatMoney(view.promised_funding)}${view.display_probability != null && view.promised_funding > 0 ? ` · Display probability: ${view.display_probability}%` : ""}<br>
-     Agent: ${view.decision} · Display executed: ${view.execution_rate}% · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
+     Agent: ${view.decision} · ${!promo.display_required ? "No display needed" : `${promo.measurement === "forecast" ? "Expected display rate" : "Display executed"}: ${view.execution_rate}%`} · ${view.display_probability ? `${activeRegion} view` : `${promo.confidence}% data confidence`}</p>
      <p><strong>${view.reason}</strong></p>`;
   document.getElementById("decision-reason").value = "";
   document.getElementById("reason-required").textContent = "(required)";
@@ -243,10 +262,12 @@ function closeDecision() {
 
 function saveDecision(status) {
   const reason = document.getElementById("decision-reason").value.trim();
-  if (!reason || (selectedOverride && reason.split(/\s+/).length < 3)) {
+  selectedOverride = status === "Approved" && viewOf(selectedPromo).decision !== "APPROVE";
+  const isChip = [...document.querySelectorAll("#reason-chips button")].some(b => b.textContent === reason);
+  if (!reason || (selectedOverride && (reason.split(/\s+/).length < 3 || isChip))) {
     document.getElementById("decision-reason").focus();
     document.getElementById("reason-required").textContent =
-      selectedOverride ? "(override requires at least 3 words)" : "(please add a reason)";
+      selectedOverride ? "(override needs your own reason, at least 3 words)" : "(please add a reason)";
     return;
   }
   const promoName = selectedPromo.name;
@@ -322,6 +343,18 @@ async function loadRecommendations() {
   if (error) throw error;
 
   promotions = recs;
+  const latestUpdate = promotions.reduce((latest, p) =>
+    p.updated_at && p.updated_at > latest ? p.updated_at : latest, ""
+  );
+  const lastUpdated = document.getElementById("last-updated");
+  if (latestUpdate) {
+    lastUpdated.textContent = `Updated ${new Date(latestUpdate).toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    })}`;
+  }
   const latest = latestQueue();
   const categories = ["All categories", ...new Set(latest.map(p => p.category))];
   document.getElementById("filter-menu").innerHTML =
