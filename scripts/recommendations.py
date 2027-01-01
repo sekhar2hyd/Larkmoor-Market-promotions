@@ -162,6 +162,31 @@ def _exec_rate(rows):
     return _sum(r["executed"] for r in needed) / len(needed) if needed else 1.0
 
 
+def _promotion_end(promo):
+    return pd.Timestamp(promo["start_week_of"]) + pd.Timedelta(
+        weeks=int(promo["weeks"])
+    )
+
+
+def _promotion_active(promo, store, week):
+    start = pd.Timestamp(promo["start_week_of"])
+    end = _promotion_end(promo)
+    scope = str(promo["region_scope"])
+    return (
+        scope == "All"
+        or str(store["region"]) == scope
+    ) and start <= week < end
+
+
+def _active_promotions(promotions, store, week, subcategory=None):
+    return [
+        promo
+        for promo in promotions
+        if (subcategory is None or promo["subcategory"] == subcategory)
+        and _promotion_active(promo, store, week)
+    ]
+
+
 def build_recommendations(
     products,
     stores,
@@ -174,6 +199,28 @@ def build_recommendations(
     """Return recommendations in the same shape as the original build."""
     products_by_sku = products.set_index("sku").to_dict("index")
     store_rows = stores.to_dict("records")
+    promo_records = promotions.to_dict("records")
+    for promo in promo_records:
+        product = products_by_sku.get(str(promo["sku"]))
+        promo["subcategory"] = (
+            product["subcategory"] if product is not None else ""
+        )
+        promo["brand"] = product["brand"] if product is not None else ""
+        promo["start_week"] = pd.Timestamp(promo["start_week_of"])
+        promo["end_week"] = _promotion_end(promo)
+
+    promos_by_sku = {}
+    promos_by_subcategory = {}
+    for promo in promo_records:
+        promos_by_sku.setdefault(str(promo["sku"]), []).append(promo)
+        promos_by_subcategory.setdefault(
+            str(promo["subcategory"]), []
+        ).append(promo)
+
+    region_by_store = {
+        str(store["store_id"]): str(store["region"])
+        for store in store_rows
+    }
     forecast_by_event = forecasts.set_index("event_id").to_dict("index")
 
     sales = sales.copy()
@@ -182,12 +229,18 @@ def build_recommendations(
 
     sales_by_store_sku = {}
     sales_by_event = {}
-    sales_by_sku = {}
+    sales_by_store_sku_week = {}
     for row in sales.to_dict("records"):
         event_id = str(row["event_id"])
         store_sku_key = (str(row["store_id"]), str(row["sku"]))
         sales_by_store_sku.setdefault(store_sku_key, []).append(row)
-        sales_by_sku.setdefault(str(row["sku"]), []).append(row)
+        sales_by_store_sku_week[
+            (
+                str(row["store_id"]),
+                str(row["sku"]),
+                pd.Timestamp(row["week_start"]),
+            )
+        ] = row
         if event_id:
             event_key = (
                 event_id,
@@ -210,9 +263,6 @@ def build_recommendations(
                 + float(row["amount"])
             )
 
-    region_by_store = {
-        str(s["store_id"]): str(s["region"]) for s in store_rows
-    }
     paid_by_event_region = {}
     for row in claims.to_dict("records"):
         if row["status"] == "Paid":
@@ -224,30 +274,236 @@ def build_recommendations(
                 paid_by_event_region.get(key, 0.0) + float(row["amount"])
             )
 
-    fallback_by_sku = {}
-    for sku, rows in sales_by_sku.items():
-        baseline_rows = [
-            row for row in rows if row["event_id"] == ""
-        ]
-        baseline_rows = _powershell_sort(
-            baseline_rows,
-            key=lambda row: row["week_start"],
-            descending=True,
-        )
-        fallback_rows = baseline_rows[:160]
-        fallback_by_sku[sku] = (
-            float(
-                pd.Series(
-                    [row["units"] for row in fallback_rows],
-                    dtype="float64",
-                ).mean()
-            )
-            if fallback_rows
+    store_by_id = {
+        str(store["store_id"]): store for store in store_rows
+    }
+    baseline_cache = {}
+
+    def clean_baseline_rows(store_id, sku, cutoff):
+        cache_key = (store_id, sku, pd.Timestamp(cutoff))
+        if cache_key in baseline_cache:
+            return baseline_cache[cache_key]
+
+        product = products_by_sku.get(sku)
+        if product is None:
+            baseline_cache[cache_key] = []
+            return []
+
+        store = store_by_id.get(store_id)
+        if store is None:
+            baseline_cache[cache_key] = []
+            return []
+
+        subcategory = str(product["subcategory"])
+        brand = str(product["brand"])
+        rows = []
+        for row in sales_by_store_sku.get((store_id, sku), []):
+            week = pd.Timestamp(row["week_start"])
+            if row["event_id"] != "" or week >= cutoff:
+                continue
+
+            prior_ends = [
+                promo["end_week"]
+                for promo in promos_by_sku.get(sku, [])
+                if promo["end_week"] <= week
+            ]
+            if prior_ends and week < max(prior_ends) + pd.Timedelta(
+                weeks=4
+            ):
+                continue
+
+            sibling_promos = [
+                promo
+                for promo in promos_by_subcategory.get(subcategory, [])
+                if str(promo["brand"]) != brand
+                and _promotion_active(promo, store, week)
+            ]
+            if sibling_promos:
+                continue
+
+            rows.append(row)
+
+        baseline_cache[cache_key] = rows
+        return rows
+
+    def baseline_per_week(store_id, sku, cutoff):
+        rows = clean_baseline_rows(store_id, sku, cutoff)
+        return (
+            float(pd.Series([r["units"] for r in rows]).mean())
+            if rows
             else 0.0
         )
 
+    def eligible_stores(promo):
+        scope = str(promo["region_scope"])
+        return [
+            store
+            for store in store_rows
+            if scope == "All" or str(store["region"]) == scope
+        ]
+
+    def sibling_promotion_active(sibling_sku, store, week):
+        sibling_product = products_by_sku.get(sibling_sku)
+        if sibling_product is None:
+            return True
+
+        for promo in promos_by_sku.get(sibling_sku, []):
+            if _promotion_active(promo, store, week):
+                return True
+            if promo["end_week"] <= week < (
+                promo["end_week"] + pd.Timedelta(weeks=3)
+            ):
+                return True
+        return False
+
+    loss_metrics = {}
+    for promo in promo_records:
+        event_id = str(promo["event_id"])
+        sku = str(promo["sku"])
+        product = products_by_sku.get(sku)
+        if product is None:
+            continue
+
+        product_margin = (
+            float(product["regular_price"]) - float(product["unit_cost"])
+        )
+        store_losses = {}
+        followup_complete = True
+        for store in eligible_stores(promo):
+            store_id = str(store["store_id"])
+            stockup_gm = 0.0
+            stockup_units = 0.0
+            baseline = baseline_per_week(
+                store_id,
+                sku,
+                pd.Timestamp(promo["start_week"]),
+            )
+            followup_rows = []
+            for offset in range(3):
+                week = promo["end_week"] + pd.Timedelta(weeks=offset)
+                if any(
+                    _promotion_active(target, store, week)
+                    for target in promos_by_sku.get(sku, [])
+                ):
+                    break
+                if any(
+                    str(sibling["brand"]) != str(product["brand"])
+                    and _promotion_active(sibling, store, week)
+                    for sibling in promos_by_subcategory.get(
+                        str(product["subcategory"]), []
+                    )
+                ):
+                    continue
+
+                row = sales_by_store_sku_week.get((store_id, sku, week))
+                if row is None:
+                    followup_complete = False
+                    continue
+                followup_rows.append(row)
+                incremental_units = float(row["units"]) - baseline
+                stockup_units += incremental_units
+                stockup_gm += incremental_units * product_margin
+
+            if len(followup_rows) < 3:
+                followup_complete = False
+
+            sibling_gm = 0.0
+            sibling_units = 0.0
+            for offset in range(int(promo["weeks"])):
+                week = promo["start_week"] + pd.Timedelta(weeks=offset)
+                active_subcategory_promos = [
+                    target
+                    for target in promos_by_subcategory.get(
+                        str(product["subcategory"]), []
+                    )
+                    if _promotion_active(target, store, week)
+                ]
+                split_count = len(active_subcategory_promos)
+                if split_count == 0:
+                    continue
+
+                for sibling_sku, sibling_product in products_by_sku.items():
+                    if (
+                        str(sibling_product["subcategory"])
+                        != str(product["subcategory"])
+                        or str(sibling_product["brand"])
+                        == str(product["brand"])
+                    ):
+                        continue
+                    if sibling_promotion_active(
+                        str(sibling_sku),
+                        store,
+                        week,
+                    ):
+                        continue
+
+                    sibling_row = sales_by_store_sku_week.get(
+                        (store_id, str(sibling_sku), week)
+                    )
+                    if sibling_row is None:
+                        continue
+
+                    sibling_baseline = baseline_per_week(
+                        store_id,
+                        str(sibling_sku),
+                        pd.Timestamp(promo["start_week"]),
+                    )
+                    incremental_units = (
+                        float(sibling_row["units"]) - sibling_baseline
+                    )
+                    sibling_margin = (
+                        float(sibling_product["regular_price"])
+                        - float(sibling_product["unit_cost"])
+                    )
+                    sibling_units += incremental_units
+                    sibling_gm += (
+                        incremental_units
+                        * sibling_margin
+                        / split_count
+                    )
+
+            store_losses[store_id] = {
+                "stockup_gm": stockup_gm,
+                "stockup_units": stockup_units,
+                "sibling_gm": sibling_gm,
+                "sibling_units": sibling_units,
+            }
+
+        loss_metrics[event_id] = {
+            "stores": store_losses,
+            "followup_complete": followup_complete,
+        }
+
+    historical_stockup_gm = {}
+    historical_stockup_units = {}
+    historical_sibling_gm = {}
+    historical_sibling_units = {}
+    for promo in promo_records:
+        event_id = str(promo["event_id"])
+        metrics = loss_metrics.get(event_id)
+        if metrics is None or not metrics["followup_complete"]:
+            continue
+        subcategory = str(promo["subcategory"])
+        for store_metrics in metrics["stores"].values():
+            historical_stockup_gm[subcategory] = (
+                historical_stockup_gm.get(subcategory, 0.0)
+                + store_metrics["stockup_gm"]
+            )
+            historical_stockup_units[subcategory] = (
+                historical_stockup_units.get(subcategory, 0.0)
+                + store_metrics["stockup_units"]
+            )
+            historical_sibling_gm[subcategory] = (
+                historical_sibling_gm.get(subcategory, 0.0)
+                + store_metrics["sibling_gm"]
+            )
+            historical_sibling_units[subcategory] = (
+                historical_sibling_units.get(subcategory, 0.0)
+                + store_metrics["sibling_units"]
+            )
+
     recommendations = []
-    for promo in promotions.to_dict("records"):
+    for promo in promo_records:
         product = products_by_sku.get(str(promo["sku"]))
         if product is None:
             continue
@@ -267,30 +523,21 @@ def build_recommendations(
         store_totals = []
         for store in eligible_stores:
             store_id = str(store["store_id"])
-            store_sales = sales_by_store_sku.get((store_id, sku), [])
-            baseline_rows = [
-                row
-                for row in store_sales
-                if row["event_id"] == ""
-                and start - pd.Timedelta(days=56)
-                <= row["week_start"]
-                < start
-            ]
-            baseline_rows = _powershell_sort(
-                baseline_rows,
-                key=lambda row: row["week_start"],
-                descending=True,
+            baseline_rows = clean_baseline_rows(
+                store_id,
+                sku,
+                start,
             )
-            baseline_rows = baseline_rows[:8]
-            if baseline_rows:
-                baseline_per_week = float(
+            store_baseline_per_week = (
+                float(
                     pd.Series(
                         [row["units"] for row in baseline_rows],
                         dtype="float64",
                     ).mean()
                 )
-            else:
-                baseline_per_week = fallback_by_sku.get(sku, 0.0)
+                if baseline_rows
+                else 0.0
+            )
 
             actual_rows = sales_by_event.get(
                 (event_id, store_id, sku),
@@ -298,8 +545,9 @@ def build_recommendations(
             )
             store_totals.append(
                 {
+                    "store_id": store_id,
                     "region": str(store["region"]),
-                    "baseline_units": baseline_per_week * weeks,
+                    "baseline_units": store_baseline_per_week * weeks,
                     "actual_units": _sum(
                         float(row["units"]) for row in actual_rows
                     ),
@@ -320,6 +568,7 @@ def build_recommendations(
                         != "Not required"
                     ),
                     "baseline_sample": bool(baseline_rows),
+                    "baseline_rows": len(baseline_rows),
                 }
             )
 
@@ -337,6 +586,16 @@ def build_recommendations(
                         "net_sales": f["predicted_sales"] * share,
                     }
                 ]
+
+        for store in store_totals:
+            if not is_pending:
+                store["baseline_units"] = (
+                    store["baseline_units"]
+                    / weeks
+                    * len(store["actual_rows"])
+                    if weeks
+                    else 0.0
+                )
 
         regular_price = float(product["regular_price"])
         unit_cost = float(product["unit_cost"])
@@ -356,6 +615,42 @@ def build_recommendations(
         baseline_gm = baseline_units * (regular_price - unit_cost)
         actual_gm = actual_sales - actual_units * unit_cost
         paid_funding = funding_by_event.get(event_id, 0.0)
+
+        subcategory = str(product["subcategory"])
+        historical_stockup_denominator = historical_stockup_units.get(
+            subcategory,
+            0.0,
+        )
+        historical_sibling_denominator = historical_sibling_units.get(
+            subcategory,
+            0.0,
+        )
+        stockup_rate = (
+            historical_stockup_gm.get(subcategory, 0.0)
+            / historical_stockup_denominator
+            if historical_stockup_denominator
+            else 0.0
+        )
+        sibling_rate = (
+            historical_sibling_gm.get(subcategory, 0.0)
+            / historical_sibling_denominator
+            if historical_sibling_denominator
+            else 0.0
+        )
+
+        if is_pending:
+            forecast_incremental_units = actual_units - baseline_units
+            stockup_gm = stockup_rate * forecast_incremental_units
+            sibling_gm = sibling_rate * forecast_incremental_units
+        else:
+            stockup_gm = _sum(
+                row["stockup_gm"]
+                for row in loss_metrics[event_id]["stores"].values()
+            )
+            sibling_gm = _sum(
+                row["sibling_gm"]
+                for row in loss_metrics[event_id]["stores"].values()
+            )
 
         region_metrics_by_region = {}
         for region in REGIONS:
@@ -377,6 +672,34 @@ def build_recommendations(
                 for store in region_totals
                 for row in store["actual_rows"]
             )
+            region_store_ids = {
+                str(store["store_id"]) for store in region_totals
+            }
+            if is_pending:
+                region_forecast_incremental_units = (
+                    region_actual_units - region_baseline_units
+                )
+                region_stockup_gm = (
+                    stockup_rate * region_forecast_incremental_units
+                )
+                region_sibling_gm = (
+                    sibling_rate * region_forecast_incremental_units
+                )
+            else:
+                region_stockup_gm = _sum(
+                    loss_metrics[event_id]["stores"].get(store_id, {}).get(
+                        "stockup_gm",
+                        0.0,
+                    )
+                    for store_id in region_store_ids
+                )
+                region_sibling_gm = _sum(
+                    loss_metrics[event_id]["stores"].get(store_id, {}).get(
+                        "sibling_gm",
+                        0.0,
+                    )
+                    for store_id in region_store_ids
+                )
             region_baseline_gm = region_baseline_units * (
                 regular_price - unit_cost
             )
@@ -404,6 +727,8 @@ def build_recommendations(
                 region_actual_gm
                 + expected_funding
                 - region_baseline_gm
+                + region_stockup_gm
+                + region_sibling_gm
             )
             region_execution_rate = _exec_rate(region_totals)
             region_target = 0.10 * region_baseline_gm
@@ -452,6 +777,8 @@ def build_recommendations(
                     region_incremental_gm,
                     2,
                 ),
+                "stockup_gm": _round_number(region_stockup_gm, 2),
+                "sibling_gm": _round_number(region_sibling_gm, 2),
                 "execution_rate": _round_number(
                     region_execution_rate * 100,
                     1,
@@ -465,7 +792,13 @@ def build_recommendations(
             for region in OUTPUT_REGION_ORDER
         }
         incremental_gm = _sum(
-            metric["incremental_gm"]
+            (
+                metric["actual_gm"]
+                - metric["baseline_gm"]
+                + metric["expected_funding"]
+                + metric["stockup_gm"]
+                + metric["sibling_gm"]
+            )
             for metric in region_metrics.values()
         )
         promised_funding = _sum(
@@ -495,6 +828,12 @@ def build_recommendations(
                 )
             ),
         )
+        baseline_week_count = _sum(
+            row["baseline_rows"] for row in store_totals
+        )
+        low_confidence = baseline_week_count < 12
+        if low_confidence:
+            confidence = min(confidence, 49)
         target_gm = 0.10 * baseline_gm
         decision = (
             "APPROVE"
@@ -522,6 +861,19 @@ def build_recommendations(
         reason = reason.rstrip()
         if is_pending:
             reason = "Forecast-based (no sales yet): " + reason
+        if low_confidence:
+            reason = (
+                "Low confidence: fewer than 12 clean baseline weeks. "
+                + reason
+            )
+
+        measurement = (
+            "forecast"
+            if is_pending
+            else "measured"
+            if loss_metrics[event_id]["followup_complete"]
+            else "partial"
+        )
 
         recommendations.append(
             {
@@ -558,6 +910,8 @@ def build_recommendations(
                     expected_funding,
                     2,
                 ),
+                "stockup_gm": _round_number(stockup_gm, 2),
+                "sibling_gm": _round_number(sibling_gm, 2),
                 "incremental_gm": _round_number(incremental_gm, 2),
                 "execution_rate": _round_number(
                     execution_rate * 100,
@@ -568,6 +922,8 @@ def build_recommendations(
                     1,
                 ),
                 "confidence": confidence,
+                "low_confidence": low_confidence,
+                "measurement": measurement,
                 "decision": decision,
                 "reason": reason,
                 "region_metrics": region_metrics,

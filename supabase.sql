@@ -131,10 +131,14 @@ create table if not exists promo_recommendations (
   paid_vendor_funding numeric,
   promised_funding numeric,
   risk_adjusted_vendor_funding numeric,
+  stockup_gm numeric,
+  sibling_gm numeric,
+  measurement text check (measurement in ('measured', 'partial', 'forecast')),
   incremental_gm numeric,
   execution_rate numeric,
   baseline_coverage numeric,
   confidence integer,
+  low_confidence boolean,
   decision text,
   reason text,
   region_metrics jsonb,
@@ -153,7 +157,26 @@ alter table promo_recommendations add column if not exists actual_gm numeric;
 alter table promo_recommendations add column if not exists paid_vendor_funding numeric;
 alter table promo_recommendations add column if not exists promised_funding numeric;
 alter table promo_recommendations add column if not exists risk_adjusted_vendor_funding numeric;
+alter table promo_recommendations add column if not exists stockup_gm numeric;
+alter table promo_recommendations add column if not exists sibling_gm numeric;
+alter table promo_recommendations add column if not exists measurement text;
 alter table promo_recommendations add column if not exists baseline_coverage numeric;
+alter table promo_recommendations add column if not exists low_confidence boolean;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.promo_recommendations'::regclass
+      and conname = 'promo_recommendations_measurement_check'
+  ) then
+    alter table public.promo_recommendations
+      add constraint promo_recommendations_measurement_check
+      check (measurement in ('measured', 'partial', 'forecast'));
+  end
+end
+$$;
 
 alter table promo_recommendations enable row level security;
 
