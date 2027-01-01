@@ -733,6 +733,8 @@ def build_recommendations(
                 + region_sibling_gm
             )
             region_execution_rate = _exec_rate(region_totals)
+            if is_pending:
+                region_execution_rate = display_probability
             safety_cushion = 0.10 * region_baseline_gm
             region_decision = (
                 "APPROVE"
@@ -812,6 +814,16 @@ def build_recommendations(
             for metric in region_metrics.values()
         )
         execution_rate = _exec_rate(store_totals)
+        if is_pending:
+            execution_rate = (
+                _sum(
+                    DISPLAY_PROBABILITY[str(store["region"])]
+                    for store in store_totals
+                )
+                / len(store_totals)
+                if _as_bool(promo["display_required"])
+                else 1.0
+            )
         baseline_coverage = (
             _sum(row["baseline_sample"] for row in store_totals)
             / len(store_totals)

@@ -96,11 +96,11 @@ function renderQueue() {
           <p class="reason">${view.reason}</p>
         </div>
         <div class="confidence">
-          <div class="confidence-top"><span>${view.display_probability ? "Display probability" : "Display executed"}</span><strong>${view.display_probability || p.execution_rate}%</strong></div>
-          <div class="confidence-bar"><i style="width:${view.display_probability || p.execution_rate}%"></i></div>
+          <div class="confidence-top"><span>${p.measurement === "forecast" ? "Expected display rate" : p.display_required ? "Display executed" : "Display"}</span><strong>${p.display_required ? `${view.execution_rate}%` : "No display needed"}</strong></div>
+          <div class="confidence-bar"><i style="width:${p.display_required ? view.execution_rate : 100}%"></i></div>
           <div class="forecast">
             <strong>${view.incremental_gm >= 0 ? "+" : ""}${formatMoney(view.incremental_gm)}</strong>
-            <span>${p.reason.startsWith("Forecast-based") ? "forecast incremental GM" : "risk-adjusted incremental GM"} · ${view.display_probability ? "funding adjusted" : `${p.execution_rate}% execution`}</span>
+            <span>${p.measurement === "forecast" ? "forecast incremental GM" : "measured incremental GM"} · ${p.display_required ? `${view.execution_rate}% execution` : "no display needed"}</span>
           </div>
         </div>
         <div class="promo-actions">
@@ -144,9 +144,9 @@ function updateForecast(queue) {
   document.getElementById("forecast-value").textContent = formatMoney(lossAvoided);
   const pct = targetGap ? lossAvoided / targetGap * 100 : 0;
   const gapLabel = document.getElementById("forecast-gap");
-  gapLabel.textContent = `${pct.toFixed(1)}% of CFO gap`;
+  gapLabel.textContent = `${pct.toFixed(1)}% of gap`;
   gapLabel.className = pct >= 100 ? "pill" : "warning";
-  document.getElementById("target-needed").textContent = `+${formatMoney(targetGap)} gap`;
+  document.getElementById("target-needed").textContent = `+${formatMoney(targetGap)}`;
   if (queue.length) {
     const start = new Date(queue[0].start_week + "T00:00:00");
     const end = new Date(start);
@@ -331,6 +331,18 @@ async function loadRecommendations() {
   if (error) throw error;
 
   promotions = recs;
+  const latestUpdate = promotions.reduce((latest, p) =>
+    p.updated_at && p.updated_at > latest ? p.updated_at : latest, ""
+  );
+  const lastUpdated = document.getElementById("last-updated");
+  if (latestUpdate) {
+    lastUpdated.textContent = `Updated ${new Date(latestUpdate).toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    })}`;
+  }
   const latest = latestQueue();
   const categories = ["All categories", ...new Set(latest.map(p => p.category))];
   document.getElementById("filter-menu").innerHTML =
