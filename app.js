@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://apimayjzkpufnutxaofi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_JuIxr2wHqxMZkXvF_yBfQA_x1KVnBhc";
 // Cloud Run address of the review agent. Leave empty to hide the Ask screen.
-const AGENT_URL = "";
+const AGENT_URL = "https://larkmoor-agent-847511673401.us-central1.run.app";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 async function loadDecisions() {
